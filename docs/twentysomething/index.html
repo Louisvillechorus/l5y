@@ -74,6 +74,8 @@
   .load{font-size:11px;color:var(--dim);background:none;border:1px solid var(--line);border-radius:5px;padding:3px 7px;cursor:pointer}
   .load:hover{color:var(--text)}
   .cue.done{opacity:.42}
+  .cue.secrow{background:#0f1116;border-top:1px solid var(--line)}
+  .cue.secrow .t{color:var(--sb);letter-spacing:.08em;text-transform:uppercase}
   .cue.standby{border-left-color:var(--sb);background:rgba(232,163,61,.07)}
   .cue.standby .n{color:var(--sb)}
   .cue.current{border-left-color:var(--play);background:rgba(88,214,141,.08);opacity:1}
@@ -214,6 +216,32 @@
   .sk.in .ssr{animation:tagin .7s 1.75s both cubic-bezier(.2,1.2,.4,1)}
   @keyframes tagin{from{opacity:0;transform:translateX(-2vh) rotate(-3deg)}to{opacity:1;transform:none}}
 
+  /* ---- section card: a part number and the theme, nothing else ---- */
+  #secc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden}
+  #secc.in{visibility:visible}
+  .scp{display:inline-block;background:var(--acc2);color:#141414;font-weight:800;font-stretch:105%;font-size:2.6vh;letter-spacing:.14em;text-transform:uppercase;padding:1vh 2.4vh .9vh;opacity:0;margin-bottom:3vh}
+  #secc.in .scp{animation:tagin .7s .25s both cubic-bezier(.2,1.2,.4,1)}
+  .scw{font-weight:900;font-stretch:62%;line-height:.82;text-transform:uppercase;text-align:center;color:var(--acc);text-shadow:1.05vh 1.05vh 0 var(--acc2);white-space:nowrap}
+  .scw .msk{display:block;overflow:hidden;padding:.03em .14em .08em .02em;margin:-.03em 0 -.08em 0}
+  #secc.in .scw .l{animation:lrise 1.1s both cubic-bezier(.16,1,.3,1);animation-delay:calc(.45s + var(--i) * .05s)}
+  #secc.in .scw .l b{animation:wdth 9s ease-in-out infinite;animation-delay:calc(2.4s + var(--i) * .5s)}
+  /* ---- intermission ---- */
+  #intc{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;visibility:hidden;text-align:center}
+  #intc.in{visibility:visible}
+  .inw{font-weight:900;font-stretch:62%;font-size:22vh;line-height:.85;text-transform:uppercase;color:var(--lime);text-shadow:.9vh .9vh 0 var(--pink)}
+  #intc.in .inw{animation:fup 1s .2s both cubic-bezier(.2,.7,.2,1)}
+  .inl{font-weight:600;font-stretch:112%;font-size:2.6vh;letter-spacing:.16em;text-transform:uppercase;color:rgba(243,241,234,.7);margin-top:5vh}
+  .inck{font-weight:900;font-stretch:62%;font-size:16vh;line-height:.9;color:#f3f1ea;font-variant-numeric:tabular-nums;margin-top:1vh}
+  .inck.over{color:var(--pink)}
+  .ins{font-family:"Instrument Serif",Georgia,serif;font-style:italic;font-size:4.6vh;margin-top:3.4vh;color:rgba(243,241,234,.85)}
+  #intc.in .inl,#intc.in .inck,#intc.in .ins{animation:fup 1s .9s both cubic-bezier(.2,.7,.2,1)}
+  /* ---- the theme label on every song card ---- */
+  .ssec{display:inline-block;border:.22vh solid var(--acc);color:var(--acc);border-radius:999px;font-weight:700;font-stretch:110%;font-size:2.3vh;letter-spacing:.16em;
+        text-transform:uppercase;padding:.7vh 1.9vh .6vh;margin-bottom:2.2vh;opacity:0}
+  .sk.in .ssec{animation:fup .8s .1s both}
+  .sk.inq .ssec{opacity:1}
+  .sk.small .ssec{opacity:1}
+
   /* ---- the wipe between slides ---- */
   #wipew{position:absolute;inset:0;pointer-events:none}
   #wipew.rev{transform:scaleX(-1)}
@@ -249,6 +277,7 @@
   #ttl.in.leave .tsome{animation:unwr .55s both cubic-bezier(.6,0,.8,.2)}
   @keyframes unwr{from{clip-path:inset(-30% -8% -40% -5%)}to{clip-path:inset(-30% -8% -40% 105%)}}
   #ttl.in.leave .tpre,#ttl.in.leave .tdate,#ttl.in.leave .tsub,#ttl.in.leave .stkw,#ttl.in.leave .thost{animation:fout .4s both}
+  #secc.in.leave,#intc.in.leave{animation:fout .4s both}
   @keyframes fout{from{opacity:1}to{opacity:0}}
   #ttl.slam .tbig .msk{overflow:visible}
   #ttl.in.slam .tbig .l{animation:slam .62s both cubic-bezier(.2,1.25,.3,1);animation-delay:calc(var(--i) * .045s)}
@@ -283,7 +312,7 @@
 <header>
   <div class="brand"><h1>TwentySomething</h1><div>Sound board · The Broadway Theater</div></div>
   <span class="sub">Sat Nov 28 · 7:00 PM</span>
-  <span class="sub" title="Board version">Build Nov 28 · 11:25 AM</span>
+  <span class="sub" title="Board version">Build Nov 28 · 12:15 PM</span>
   <span class="sp"></span>
   <span class="sub" id="loadStat">Loading tracks…</span>
   <div class="vol">Master <input id="vol" type="range" min="0" max="100" value="100"><b id="volV">100%</b></div>
@@ -358,7 +387,10 @@
     <div class="tnext" id="tnext"><span class="tnl">Up next</span><span class="tnw" id="tnw"></span><span class="tns" id="tns"></span></div>
     <div class="stkw"><div class="stk">Still<br>figuring<br>it out</div></div>
   </div></div>
+  <div id="secc"><div class="scp" id="scp"></div><div class="scw" id="scw"></div></div>
+  <div id="intc"><div class="inw">Intermission</div><div class="inl">Back in</div><div class="inck" id="inck">10:00</div><div class="ins">Bar and concessions are open</div></div>
   <div id="song"><div class="sk" id="sk">
+    <div class="ssec" id="ssec"></div>
     <div class="snm" id="snm"></div>
     <div class="stt" id="stt"></div>
     <div class="ssw"><div class="ssr" id="ssr"></div></div>
@@ -381,31 +413,43 @@ if(IS_PROJ) document.body.classList.add("v-proj");
 /* ---------- Running order ----------
    kind: track | live | missing
    start/end: seconds; trims leading silence and karaoke sound logos, and trailing silence */
+/* Five themed sections. Section intros and the intermission are cues of their own so the screen can play them. */
+const SECTIONS = {
+  PEOPLE:{part:1, name:"People"}, DREAMS:{part:2, name:"Dreams"}, LOVE:{part:3, name:"Love & Heartbreak"},
+  GROWTH:{part:4, name:"Growth"}, FINALE:{part:5, name:"Finale"} };
 const CUES = [
-  {n:1,  who:"Aliyah",              title:"Opening / Welcome",                        kind:"live", liveLabel:"Host · no sound"},
-  {n:2,  who:"Kevin",               title:"Corner of the Sky · Pippin",               kind:"track", file:"tracks/02-corner-of-the-sky.mp3", start:0.44, end:193.6},
-  {n:3,  who:"Halle",              title:"Vienna · Billy Joel",                      kind:"track", file:"tracks/03-vienna.mp3", start:0, end:193.9},
-  {n:4,  who:"Nyeema",              title:"A Million Dreams · The Greatest Showman",  kind:"track", file:"tracks/04-a-million-dreams.mp3", start:9.05, end:285.1},
-  {n:5,  who:"Jacob",               title:"First Began · PJ Morton",                  kind:"track", file:"tracks/05-first-began.mp3", start:0, end:232.2},
-  {n:6,  who:"Paris",               title:"Soon As I Get Home · The Wiz",             kind:"track", file:"tracks/06-soon-as-i-get-home.mp3", start:3.95, end:200.9},
-  {n:7,  who:"Em",                  title:"On My Own · Les Misérables",               kind:"track", file:"tracks/07-on-my-own.mp3", start:0.39, end:180.4},
-  {n:8,  who:"Shiah",               title:"The Worst · Jhené Aiko",                   kind:"track", file:"tracks/08-the-worst.mp3", start:0, end:252.4},
-  {n:9,  who:"Shauntrice",          title:"Everything Changes · Waitress",            kind:"track", file:"tracks/09-everything-changes.mp3", start:5.0, end:187.5},
-  {n:10, who:"Meghan",              title:"Less · Olivia Rodrigo",                    kind:"live", liveLabel:"Live piano · no sound"},
-  {n:11, who:"Catherine",           title:"Flowers · Hadestown",                      kind:"track", file:"tracks/11-flowers.mp3", start:2.48, end:211.2},
-  {n:12, who:"Paris",               title:"Tell Him · Lauryn Hill",                   kind:"track", file:"tracks/12-tell-him.mp3", start:0.85, end:282.3},
-  {n:13, who:"Steele",              title:"Ordinary People · John Legend",            kind:"track", file:"tracks/13-ordinary-people.m4a", start:2.25, end:280.3},
-  {n:14, who:"Nyeema",              title:"Opportunity · Annie",                      kind:"track", file:"tracks/14-opportunity.mp3", start:3.11, end:184.8},
-  {n:15, who:"Paris & Nyeema",      title:"That’s Life · SMASH",                      kind:"track", file:"tracks/15-thats-life.mp3", start:1.36},
-  {n:16, who:"David",               title:"Beautiful City · Godspell",                     kind:"live", liveLabel:"Self-managed · no sound"},
-  {n:17, who:"Shiah",               title:"I Like That · Janelle Monáe",              kind:"track", file:"tracks/17-i-like-that.mp3", start:0, end:214.0},
-  {n:18, who:"Jacob, Paris, Steele, Shiah & Nyeema", title:"Perfect People · The Walls Group",         kind:"track", file:"tracks/18-perfect-people.mp3", start:0, end:227.8},
-  {n:19, who:"Javon",               title:"Times Are Hard for Dreamers · Amélie",     kind:"track", file:"tracks/19-times-are-hard-for-dreamers.mp3", start:5.38},
-  {n:20, who:"Catherine & Meghan",  title:"Duet",                                     kind:"live", liveLabel:"Live instruments · no sound"},
-  {n:21, who:"Cooper",              title:"My Way · Frank Sinatra",                   kind:"track", file:"tracks/21-my-way.mp3", start:11.27},
-  {n:22, who:"Full cast",           title:"Finale B · RENT",                          kind:"track", file:"tracks/22-finale-b.mp3", start:1.11, end:160.3},
-  {n:23, who:"Full cast",           title:"Bows",                                     kind:"live", liveLabel:"Bows · cast names roll, no sound", bows:true},
+  {n:"open",     sec:"PEOPLE", who:"Aliyah",    title:"Opening / Welcome",                 kind:"live", liveLabel:"Host · no sound"},
+  {n:1,  sec:"PEOPLE", who:"Steele",             title:"Ordinary People · John Legend",     kind:"track", file:"tracks/01-ordinary-people.m4a", start:2.25, end:280.3},
+  {n:2,  sec:"PEOPLE", who:"Paris & Nyeema",     title:"That’s Life · SMASH",               kind:"track", file:"tracks/02-thats-life.mp3", start:1.36},
+  {n:3,  sec:"PEOPLE", who:"David",              title:"Beautiful City · Godspell",         kind:"live", liveLabel:"Self-managed · no sound"},
+  {n:4,  sec:"PEOPLE", who:"Jacob, Steele, Paris, Shiah & Nyeema", title:"Perfect People · The Walls Group", kind:"track", file:"tracks/04-perfect-people.mp3", start:0, end:227.8},
+  {n:"dreams",   sec:"DREAMS", who:"Aliyah",    title:"Intro: Dreams",                     kind:"live", liveLabel:"Host · section card, no sound", section:true},
+  {n:5,  sec:"DREAMS", who:"Nyeema",             title:"A Million Dreams · The Greatest Showman", kind:"track", file:"tracks/05-a-million-dreams.mp3", start:9.05, end:285.1},
+  {n:6,  sec:"DREAMS", who:"Kevin",              title:"Corner of the Sky · Pippin",        kind:"track", file:"tracks/06-corner-of-the-sky.mp3", start:0.44, end:193.6},
+  {n:7,  sec:"DREAMS", who:"Javon",              title:"Times Are Hard for Dreamers · Amélie", kind:"track", file:"tracks/07-times-are-hard-for-dreamers.mp3", start:5.38},
+  {n:8,  sec:"DREAMS", who:"Nyeema",             title:"Opportunity · Annie",               kind:"track", file:"tracks/08-opportunity.mp3", start:3.11, end:184.8},
+  {n:"love",     sec:"LOVE",   who:"Aliyah",    title:"Intro: Love & Heartbreak",          kind:"live", liveLabel:"Host · section card, no sound", section:true},
+  {n:9,  sec:"LOVE",   who:"Catherine",          title:"Flowers · Hadestown",               kind:"track", file:"tracks/09-flowers.mp3", start:2.48, end:211.2},
+  {n:10, sec:"LOVE",   who:"Shiah",              title:"The Worst · Jhené Aiko",            kind:"track", file:"tracks/10-the-worst.mp3", start:0, end:252.4},
+  {n:11, sec:"LOVE",   who:"Em",                 title:"On My Own · Les Misérables",        kind:"track", file:"tracks/11-on-my-own.mp3", start:0.39, end:180.4},
+  {n:12, sec:"LOVE",   who:"Meghan",             title:"Less · Olivia Rodrigo",             kind:"live", liveLabel:"Live piano · no sound"},
+  {n:13, sec:"LOVE",   who:"Paris",              title:"Tell Him · Lauryn Hill",            kind:"track", file:"tracks/13-tell-him.mp3", start:0.85, end:282.3},
+  {n:14, sec:"LOVE",   who:"Catherine & Meghan", title:"I Will Always Love You · Dolly Parton", kind:"live", liveLabel:"Live instruments · no sound"},
+  {n:15, sec:"LOVE",   who:"Jacob",              title:"First Began · PJ Morton",           kind:"track", file:"tracks/15-first-began.mp3", start:0, end:232.2},
+  {n:"inter",    sec:"LOVE",   who:"",          title:"Intermission",                      kind:"live", liveLabel:"10 minutes · clock on screen, no sound", inter:true},
+  {n:"growth",   sec:"GROWTH", who:"Aliyah",    title:"Intro: Growth",                     kind:"live", liveLabel:"Host · section card, no sound", section:true},
+  {n:16, sec:"GROWTH", who:"Paris",              title:"As Soon as I Get Home · The Wiz",   kind:"track", file:"tracks/16-as-soon-as-i-get-home.mp3", start:3.95, end:200.9},
+  {n:17, sec:"GROWTH", who:"Halle",              title:"Vienna · Billy Joel",               kind:"track", file:"tracks/17-vienna.mp3", start:0, end:193.9},
+  {n:18, sec:"GROWTH", who:"Edwin",              title:"When I Was Your Man · Bruno Mars",  kind:"track", file:"tracks/18-when-i-was-your-man.mp3", start:6.2},
+  {n:19, sec:"GROWTH", who:"Shiah",              title:"I Like That · Janelle Monáe",       kind:"track", file:"tracks/19-i-like-that.mp3", start:0, end:214.0},
+  {n:20, sec:"GROWTH", who:"Shauntrice",         title:"Everything Changes · Waitress",     kind:"track", file:"tracks/20-everything-changes.mp3", start:5.0, end:187.5},
+  {n:21, sec:"GROWTH", who:"Cooper",             title:"My Way · Frank Sinatra",            kind:"track", file:"tracks/21-my-way.mp3", start:11.27},
+  {n:"finale",   sec:"FINALE", who:"Aliyah",    title:"Intro: Finale",                     kind:"live", liveLabel:"Host · section card, no sound", section:true},
+  {n:22, sec:"FINALE", who:"Full Cast",          title:"Finale B · RENT",                   kind:"track", file:"tracks/22-finale-b.mp3", start:1.11, end:160.3},
+  {n:"bows",     sec:"FINALE", who:"Full Cast",  title:"Bows",                              kind:"live", liveLabel:"Bows · cast names roll, no sound", bows:true},
 ];
+const num = c => typeof c.n === "number" ? c.n : "";
+const secName = c => c && c.sec && SECTIONS[c.sec] ? SECTIONS[c.sec].name : "";
 
 const $ = id => document.getElementById(id);
 const envCache = {};
@@ -523,7 +567,7 @@ $("picker").addEventListener("change", async e=>{
 function render(){
   const list = $("list");
   list.innerHTML = CUES.map((c,i)=>{
-    const cls = ["cue"];
+    const cls = ["cue"]; if(c.section || c.inter) cls.push("secrow");
     if(i===current) cls.push("current"); if(i===current && c.kind!=="track") cls.push("isLive");
     if(i===standby) cls.push("standby");
     if(c.played && i!==current) cls.push("done");
@@ -536,13 +580,13 @@ function render(){
                + (c.loadedName ? `<button class="load" data-revert="${i}">Revert</button>` : "");
     const note = c.note ? `<div class="note" style="${c.kind==="track"&&!c.loadedName?"color:var(--dim)":c.loadedName?"color:var(--sb)":""}">${c.note}</div>` : "";
     return `<div class="${cls.join(" ")}" data-i="${i}">
-      <div class="n">${c.n}</div>
+      <div class="n">${num(c)}</div>
       <div><div class="t">${c.title}</div><div class="p">${c.who}</div>${note}</div>
       <div class="r">${load}${pill}<span class="dur">${dur}</span>${tag}</div></div>`;
   }).join("") + `<div class="foot">Tracks start past any silence or karaoke sound logo and stop at the end of the music.</div>`;
 
   const s = CUES[standby];
-  $("sbTitle").textContent = s ? `${s.n}. ${s.title}` : "End of show";
+  $("sbTitle").textContent = s ? (num(s) ? `${s.n}. ` : "") + s.title : "End of show";
   $("sbWho").textContent = s ? s.who : " ";
   $("sbKind").textContent = !s ? "" : s.kind==="track" ? `Track · ${fmt(playLen(s))}` : s.kind==="live" ? s.liveLabel : "NO TRACK LOADED · GO will play nothing";
   $("sbKind").style.color = s && s.kind==="missing" ? "var(--warn)" : s && s.kind==="live" ? "var(--live)" : "var(--dim)";
@@ -556,7 +600,7 @@ function render(){
 
   const c = CUES[current];
   $("now").classList.toggle("idle", !c);
-  $("nowTitle").textContent = c ? `${c.n}. ${c.title}` : "Nothing playing";
+  $("nowTitle").textContent = c ? (num(c) ? `${c.n}. ` : "") + c.title : "Nothing playing";
   $("nowWho").textContent = c ? c.who : " ";
   const lb = $("liveBanner");
   if(c && c.kind!=="track"){
@@ -653,10 +697,12 @@ function openBC(){
 const viewURL = extra => location.href.split("#")[0].split("?")[0] + "?view=projection" + (extra||"") + "&b=" + SID;
 function curInfo(){
   const c = CUES[current]; if(!c) return null;
-  const parts = c.title.split(" · ");
-  const pending = /^(Song pending|Duet|Opening \/ Welcome)$/.test(c.title);
-  if(c.bows) return {i:current, n:c.n, bows:true, last:true, who:c.who, song:"", src:"", kind:c.kind, cast:castList()};
-  return {i:current, n:c.n, who:c.who, song: pending ? "" : parts[0], src: pending ? "" : (parts[1]||""), kind:c.kind, last: current >= LAST - 1};
+  const parts = c.title.split(" · "), sec = secName(c), part = c.sec && SECTIONS[c.sec] ? SECTIONS[c.sec].part : 0;
+  const pending = /^(Song pending|Opening \/ Welcome)$/.test(c.title);
+  if(c.bows) return {i:current, n:c.n, bows:true, last:true, who:c.who, song:"", src:"", kind:c.kind, cast:castList(), sec, part};
+  if(c.section) return {i:current, n:c.n, section:true, who:c.who, song:"", src:"", kind:c.kind, sec, part};
+  if(c.inter) return {i:current, n:c.n, inter:true, who:"", song:"", src:"", kind:c.kind, sec, part, at:Date.now()};
+  return {i:current, n:c.n, who:c.who, song: pending ? "" : parts[0], src: pending ? "" : (parts[1]||""), kind:c.kind, last: current >= LAST - 1, sec, part};
 }
 /* the bar reaches 100% on the last song; the bows come after it */
 const LAST = CUES.filter(c=> !c.bows).length;
@@ -664,7 +710,7 @@ const pct = ()=> current < 0 ? 0 : Math.min(100, Math.round((current+1)/LAST*100
 /* everyone who sings, in order of first appearance, host last */
 function castList(){
   const seen = new Set(), out = [];
-  CUES.forEach((c,i)=>{ if(c.bows) return; c.who.split(/\s*,\s*|\s+&\s+/).forEach(nm=>{ nm = nm.trim();
+  CUES.forEach((c,i)=>{ if(c.bows || c.inter || !c.who) return; c.who.split(/\s*,\s*|\s+&\s+/).forEach(nm=>{ nm = nm.trim();
     if(/^(full cast|group)$/i.test(nm) || seen.has(nm)) return; seen.add(nm); out.push({name:nm, host:i===0}); }); });
   const h = out.findIndex(q=> q.host); if(h >= 0) out.push(out.splice(h,1)[0]);
   return out;
@@ -679,7 +725,9 @@ function nextInfo(){
   if(!screen.title || current < 1 || standby < 0) return null;
   const c = CUES[standby]; if(!c) return null;
   if(c.bows) return {who:"Bows", song:""};
-  const parts = c.title.split(" · "), pending = /^(Song pending|Duet|Opening \/ Welcome)$/.test(c.title);
+  if(c.section) return {who:secName(c), song:"Aliyah"};
+  if(c.inter) return {who:"Intermission", song:""};
+  const parts = c.title.split(" · "), pending = /^(Song pending|Opening \/ Welcome)$/.test(c.title);
   return {who:c.who, song: pending ? "" : parts[0]};
 }
 /* today at the curtain time on the board */
@@ -716,7 +764,7 @@ function renderScreen(){
   $("micK").textContent = micErr ? micErr : micOn ? "listening" : "for live songs";
   const cc = CUES[current];
   $("tMainT").textContent = screen.title ? "Main slide is up" : "Main slide";
-  $("tMainK").textContent = !screen.title ? "M" : (cc && current >= 1 ? `M goes back to ${cc.n}. ${cc.title.split(" · ")[0]}` : "M takes it down");
+  $("tMainK").textContent = !screen.title ? "M" : (cc && current >= 1 ? `M goes back to ${num(cc) ? cc.n + ". " : ""}${cc.title.split(" · ")[0]}` : "M takes it down");
   const ok = Date.now() - lastProjPing < 7000;
   $("pstat").textContent = ok ? "Projection connected" : "Projection not open";
   $("pstat").className = "pstat" + (ok ? " ok" : "");
@@ -900,6 +948,7 @@ function buildSong(c){
   let ts = 13; stt.style.fontSize = ts + "vh";
   if(c.song && stt.offsetWidth > W * .8){ ts *= W * .8 / stt.offsetWidth; stt.style.fontSize = ts + "vh"; }
   ssr.textContent = c.src || ""; ssr.style.display = c.src ? "" : "none";
+  $("ssec").textContent = c.sec || ""; $("ssec").style.display = c.sec ? "" : "none";
 }
 
 /* the glow is the background: each scene gets its own arrangement, flooding in and settling */
@@ -930,10 +979,10 @@ function buildRoll(cast){
 /* swap what is on stage. Always called while the wipe covers the frame. */
 function setScene(t){
   const my = ++tok;
-  const ttl = $("ttl"), sk = $("sk"), bows = $("bows");
+  const ttl = $("ttl"), sk = $("sk"), bows = $("bows"), secc = $("secc"), intc = $("intc");
   ttl.className = "";
   sk.className = "sk nt";
-  bows.classList.remove("in");
+  bows.classList.remove("in"); secc.className = ""; intc.className = ""; stopInter();
   $("boot").classList.remove("on"); $("adult").classList.remove("hold");
   $("thost").classList.remove("on");
 
@@ -946,9 +995,9 @@ function setScene(t){
     return;
   }
   if(t.mode === "song"){
-    const c = t.cur, lime = c.n % 2 === 0;
+    const c = t.cur, lime = c.i % 2 === 0;
     setAcc(lime);
-    glowScene(c.n, lime ? 1.25 : .7, lime ? .7 : 1.25);
+    glowScene(c.i, lime ? 1.25 : .7, lime ? .7 : 1.25);
     buildSong(c);
     const h = sk.offsetHeight / window.innerHeight * 100;
     sk.style.setProperty("--hy", (-(41 - h/2)).toFixed(2) + "vh");
@@ -958,6 +1007,24 @@ function setScene(t){
     } else {                       // coming back from the main slide: straight to the corner, no replay
       sk.className = "sk nt small inq"; void sk.offsetWidth; sk.className = "sk small inq show";
     }
+    return;
+  }
+  if(t.mode === "section"){
+    const c = t.cur, lime = c.part % 2 === 1;
+    setAcc(lime); glowScene(40 + c.part, lime ? 1.25 : .7, lime ? .7 : 1.25);
+    $("scp").textContent = ["","Part one","Part two","Part three","Part four","Part five"][c.part] || "";
+    const w = $("scw"); w.textContent = ""; let i = 0;
+    (c.sec.includes("&") ? c.sec.split(" & ").map((x,k)=> k ? "& " + x : x) : [c.sec]).forEach(tx=>{
+      const m = document.createElement("span"); m.className = "msk"; i = letters(m, tx, i); w.appendChild(m); });
+    w.style.fontSize = "34vh"; const max = window.innerWidth * .86;
+    if(w.offsetWidth > max) w.style.fontSize = (34 * max / w.offsetWidth).toFixed(2) + "vh";
+    void secc.offsetWidth; secc.className = "in";
+    return;
+  }
+  if(t.mode === "inter"){
+    setAcc(true); glowScene(50, 1, 1);
+    startInter(t.cur.at || Date.now());
+    void intc.offsetWidth; intc.className = "in";
     return;
   }
   if(t.mode === "bows"){
@@ -970,6 +1037,19 @@ function setScene(t){
   // background only
   glowScene(0, 1, 1);
 }
+
+/* intermission clock: ten minutes from the GO, then it counts how far over we are */
+let interT = null;
+function startInter(at){
+  stopInter();
+  const tick = ()=>{
+    const rem = at + 10*60000 - Date.now(), s = Math.abs(Math.round(rem/1000)), el = $("inck");
+    el.textContent = (rem < 0 ? "+" : "") + Math.floor(s/60) + ":" + String(s%60).padStart(2,"0");
+    el.classList.toggle("over", rem < 0); $("intc").querySelector(".inl").textContent = rem < 0 ? "Running over" : "Back in";
+  };
+  tick(); interT = setInterval(tick, 500);
+}
+function stopInter(){ if(interT){ clearInterval(interT); interT = null; } }
 
 /* the show open: the main slide clears, the bar loads in the middle of the screen, TWENTY lands */
 const BOOT_KEYS = [[0,0],[.12,18],[.34,31],[.43,31],[.62,64],[.70,64],[.90,97],[.95,97],[1,100]];
@@ -1010,7 +1090,7 @@ async function openSeq(t){
 /* the lime band carries a name: the performer coming up, or the show's own */
 function wipeName(t){
   const el = $("wname");
-  el.textContent = t.mode === "song" ? t.cur.who : (t.mode === "title" || t.mode === "bows") ? "TwentySomething" : "";
+  el.textContent = t.mode === "song" ? t.cur.who : t.mode === "section" ? t.cur.sec : t.mode === "inter" ? "Intermission" : (t.mode === "title" || t.mode === "bows") ? "TwentySomething" : "";
   el.style.fontSize = "11.5vw";
   const max = window.innerHeight * .92;
   if(el.textContent && el.offsetWidth > max) el.style.fontSize = (11.5 * max / el.offsetWidth).toFixed(2) + "vw";
@@ -1027,7 +1107,7 @@ async function wipe(t){
   await done(a2, 680);
   a2.cancel(); a1.cancel();
 }
-const same = (a,b)=> a.mode === b.mode && (a.mode !== "song" || a.cur.i === b.cur.i);
+const same = (a,b)=> a.mode === b.mode && (!["song","section","inter"].includes(a.mode) || a.cur.i === b.cur.i);
 async function request(t){
   if(busy){ queued = t; if(opening) tok++; return; }      // a GO during the show open cuts it short
   busy = true; view = t;
@@ -1144,6 +1224,8 @@ function target(m){
   const sc = m.screen || {};
   if(sc.title) return {mode:"title", host: !!(sc.names && m.cur && m.cur.i === 0)};
   if(sc.names && m.cur && m.cur.bows) return {mode:"bows", cast:m.cur.cast};
+  if(sc.names && m.cur && m.cur.section) return {mode:"section", cur:m.cur};
+  if(sc.names && m.cur && m.cur.inter) return {mode:"inter", cur:m.cur};
   if(sc.names && m.cur && m.cur.i >= 1) return {mode:"song", cur:m.cur};
   return {mode:"bg"};
 }
@@ -1167,7 +1249,7 @@ function onMsg(m, viaBoss){
   lastSeq = m.seq;
   applyLive(m);
   const t = target(m);
-  t.intro = m.type === "go" && t.mode === "song";
+  t.intro = m.type === "go" && (t.mode === "song" || t.mode === "section" || t.mode === "inter");
   t.open = m.type === "go" && t.mode === "title" && !!m.cur && m.cur.i === 0;      // the first GO of the night
   if(!t.open && t.mode === "title" && view.mode === "title" && !busy){ view.host = t.host; $("thost").classList.toggle("on", t.host); }
   if(!same(view, t) || t.intro || t.open) request(t);
