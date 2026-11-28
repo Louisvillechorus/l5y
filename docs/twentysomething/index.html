@@ -312,7 +312,7 @@
 <header>
   <div class="brand"><h1>TwentySomething</h1><div>Sound board · The Broadway Theater</div></div>
   <span class="sub">Sat Nov 28 · 7:00 PM</span>
-  <span class="sub" title="Board version">Build Nov 28 · 12:15 PM</span>
+  <span class="sub" title="Board version">Build Nov 28 · 3:30 PM</span>
   <span class="sp"></span>
   <span class="sub" id="loadStat">Loading tracks…</span>
   <div class="vol">Master <input id="vol" type="range" min="0" max="100" value="100"><b id="volV">100%</b></div>
@@ -418,7 +418,8 @@ const SECTIONS = {
   PEOPLE:{part:1, name:"People"}, DREAMS:{part:2, name:"Dreams"}, LOVE:{part:3, name:"Love & Heartbreak"},
   GROWTH:{part:4, name:"Growth"}, FINALE:{part:5, name:"Finale"} };
 const CUES = [
-  {n:"open",     sec:"PEOPLE", who:"Aliyah",    title:"Opening / Welcome",                 kind:"live", liveLabel:"Host · no sound"},
+  {n:"pre",      sec:"PEOPLE", who:"",          title:"Preshow music",                     kind:"track", file:"tracks/00-preshow.m4a", start:0, pre:true, fade:4000},
+  {n:"open",     sec:"PEOPLE", who:"Aliyah",    title:"Opening / Welcome",                 kind:"live", liveLabel:"Host · no sound", host:true},
   {n:1,  sec:"PEOPLE", who:"Steele",             title:"Ordinary People · John Legend",     kind:"track", file:"tracks/01-ordinary-people.m4a", start:2.25, end:280.3},
   {n:2,  sec:"PEOPLE", who:"Paris & Nyeema",     title:"That’s Life · SMASH",               kind:"track", file:"tracks/02-thats-life.mp3", start:1.36},
   {n:3,  sec:"PEOPLE", who:"David",              title:"Beautiful City · Godspell",         kind:"live", liveLabel:"Self-managed · no sound"},
@@ -488,7 +489,7 @@ function go(){
   lastGo = now;
   const prev = CUES[current];
   const c = CUES[standby];
-  if(prev && prev !== c && prev.audio && !prev.audio.paused) fadeOut(prev, 1500);
+  if(prev && prev !== c && prev.audio && !prev.audio.paused) fadeOut(prev, prev.fade || 1500);
   current = standby;
   c.played = true;
   if(c.kind==="track" && c.audio){
@@ -500,7 +501,7 @@ function go(){
     liveStart = performance.now();
   }
   standby = current + 1 < CUES.length ? current + 1 : -1;
-  screen.title = current < 1;          // the host's welcome plays on the main slide; every song leaves it
+  screen.title = !!(c.pre || c.host);  // preshow and the host's welcome play on the main slide; every song leaves it
   bigFired = false; bigPrev = -1;
   send({type:"go", screen:Object.assign({}, screen, {curtain:curtainAt()}), cur:curInfo(), pct:pct(), next:nextInfo()});
   render(); renderScreen(); scrollTo(current);
@@ -516,7 +517,7 @@ function togglePause(){
   else a.pause();
   render();
 }
-function setStandby(i){ standby = Math.max(0, Math.min(CUES.length-1, i)); render(); scrollTo(standby); if(screen.title && current >= 1) sendState(); }
+function setStandby(i){ standby = Math.max(0, Math.min(CUES.length-1, i)); render(); scrollTo(standby); if(screen.title && current > FIRST) sendState(); }
 function scrollTo(i){ const el = document.querySelector(`.cue[data-i="${i}"]`); if(el) el.scrollIntoView({block:"nearest",behavior:"smooth"}); }
 
 /* ---------- Load / replace a track (saved on this computer) ---------- */
@@ -567,7 +568,7 @@ $("picker").addEventListener("change", async e=>{
 function render(){
   const list = $("list");
   list.innerHTML = CUES.map((c,i)=>{
-    const cls = ["cue"]; if(c.section || c.inter) cls.push("secrow");
+    const cls = ["cue"]; if(c.section || c.inter || c.pre) cls.push("secrow");
     if(i===current) cls.push("current"); if(i===current && c.kind!=="track") cls.push("isLive");
     if(i===standby) cls.push("standby");
     if(c.played && i!==current) cls.push("done");
@@ -701,17 +702,19 @@ function curInfo(){
   const pending = /^(Song pending|Opening \/ Welcome)$/.test(c.title);
   if(c.bows) return {i:current, n:c.n, bows:true, last:true, who:c.who, song:"", src:"", kind:c.kind, cast:castList(), sec, part};
   if(c.section) return {i:current, n:c.n, section:true, who:c.who, song:"", src:"", kind:c.kind, sec, part};
+  if(c.pre) return {i:current, n:c.n, pre:true, who:"", song:"", src:"", kind:c.kind, sec, part};
+  if(c.host) return {i:current, n:c.n, host:true, who:c.who, song:"", src:"", kind:c.kind, sec, part};
   if(c.inter) return {i:current, n:c.n, inter:true, who:"", song:"", src:"", kind:c.kind, sec, part, at:Date.now()};
-  return {i:current, n:c.n, who:c.who, song: pending ? "" : parts[0], src: pending ? "" : (parts[1]||""), kind:c.kind, last: current >= LAST - 1, sec, part};
+  return {i:current, n:c.n, who:c.who, song: pending ? "" : parts[0], src: pending ? "" : (parts[1]||""), kind:c.kind, last: current - FIRST >= LAST - 1, sec, part};
 }
 /* the bar reaches 100% on the last song; the bows come after it */
-const LAST = CUES.filter(c=> !c.bows).length;
-const pct = ()=> current < 0 ? 0 : Math.min(100, Math.round((current+1)/LAST*100));
+const FIRST = CUES.findIndex(c=> !c.pre), LAST = CUES.filter(c=> !c.bows && !c.pre).length;
+const pct = ()=> current < FIRST ? 0 : Math.min(100, Math.round((current - FIRST + 1)/LAST*100));
 /* everyone who sings, in order of first appearance, host last */
 function castList(){
   const seen = new Set(), out = [];
   CUES.forEach((c,i)=>{ if(c.bows || c.inter || !c.who) return; c.who.split(/\s*,\s*|\s+&\s+/).forEach(nm=>{ nm = nm.trim();
-    if(/^(full cast|group)$/i.test(nm) || seen.has(nm)) return; seen.add(nm); out.push({name:nm, host:i===0}); }); });
+    if(/^(full cast|group)$/i.test(nm) || seen.has(nm)) return; seen.add(nm); out.push({name:nm, host:!!c.host}); }); });
   const h = out.findIndex(q=> q.host); if(h >= 0) out.push(out.splice(h,1)[0]);
   return out;
 }
@@ -722,7 +725,7 @@ function send(m){
 }
 /* who is on standby, for the "Up next" line while the main slide holds */
 function nextInfo(){
-  if(!screen.title || current < 1 || standby < 0) return null;
+  if(!screen.title || current <= FIRST || standby < 0) return null;
   const c = CUES[standby]; if(!c) return null;
   if(c.bows) return {who:"Bows", song:""};
   if(c.section) return {who:secName(c), song:"Aliyah"};
@@ -764,7 +767,7 @@ function renderScreen(){
   $("micK").textContent = micErr ? micErr : micOn ? "listening" : "for live songs";
   const cc = CUES[current];
   $("tMainT").textContent = screen.title ? "Main slide is up" : "Main slide";
-  $("tMainK").textContent = !screen.title ? "M" : (cc && current >= 1 ? `M goes back to ${num(cc) ? cc.n + ". " : ""}${cc.title.split(" · ")[0]}` : "M takes it down");
+  $("tMainK").textContent = !screen.title ? "M" : (cc && current > FIRST ? `M goes back to ${num(cc) ? cc.n + ". " : ""}${cc.title.split(" · ")[0]}` : "M takes it down");
   const ok = Date.now() - lastProjPing < 7000;
   $("pstat").textContent = ok ? "Projection connected" : "Projection not open";
   $("pstat").className = "pstat" + (ok ? " ok" : "");
@@ -1175,7 +1178,7 @@ let cdOn = false, lastM = null;
 const CD_WIN = 60 * 60000;
 function cdTick(){
   const m = lastM; let on = false;
-  if(m && !m.cur && m.screen && m.screen.curtain){
+  if(m && (!m.cur || m.cur.pre) && m.screen && m.screen.curtain){
     const rem = m.screen.curtain - Date.now();
     if(rem <= CD_WIN && rem > -3 * 3600000){
       on = true;
@@ -1222,11 +1225,11 @@ function applyLive(m){
 }
 function target(m){
   const sc = m.screen || {};
-  if(sc.title) return {mode:"title", host: !!(sc.names && m.cur && m.cur.i === 0)};
+  if(sc.title) return {mode:"title", host: !!(sc.names && m.cur && m.cur.host)};
   if(sc.names && m.cur && m.cur.bows) return {mode:"bows", cast:m.cur.cast};
   if(sc.names && m.cur && m.cur.section) return {mode:"section", cur:m.cur};
   if(sc.names && m.cur && m.cur.inter) return {mode:"inter", cur:m.cur};
-  if(sc.names && m.cur && m.cur.i >= 1) return {mode:"song", cur:m.cur};
+  if(sc.names && m.cur && !m.cur.pre && !m.cur.host) return {mode:"song", cur:m.cur};
   return {mode:"bg"};
 }
 
@@ -1250,7 +1253,7 @@ function onMsg(m, viaBoss){
   applyLive(m);
   const t = target(m);
   t.intro = m.type === "go" && (t.mode === "song" || t.mode === "section" || t.mode === "inter");
-  t.open = m.type === "go" && t.mode === "title" && !!m.cur && m.cur.i === 0;      // the first GO of the night
+  t.open = m.type === "go" && t.mode === "title" && !!m.cur && m.cur.host;         // the host's first GO of the night
   if(!t.open && t.mode === "title" && view.mode === "title" && !busy){ view.host = t.host; $("thost").classList.toggle("on", t.host); }
   if(!same(view, t) || t.intro || t.open) request(t);
 }
