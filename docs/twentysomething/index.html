@@ -315,7 +315,7 @@
 <header>
   <div class="brand"><h1>TwentySomething</h1><div>Sound board · The Broadway Theater</div></div>
   <span class="sub">Sat Nov 28 · 7:00 PM</span>
-  <span class="sub" title="Board version">Build Nov 28 · 6:25 PM</span>
+  <span class="sub" title="Board version">Build Nov 28 · 6:45 PM</span>
   <span class="sp"></span>
   <span class="sub" id="loadStat">Loading tracks…</span>
   <div class="vol">Master <input id="vol" type="range" min="0" max="100" value="100"><b id="volV">100%</b></div>
@@ -441,7 +441,7 @@ const CUES = [
   {n:13, sec:"LOVE",   who:"Catherine & Meghan", title:"I Will Always Love You · Dolly Parton", kind:"live", liveLabel:"Live instruments · no sound"},
   {n:14, sec:"LOVE",   who:"Jacob",              title:"First Began · PJ Morton",           kind:"track", file:"tracks/14-first-began.mp3", start:0, end:232.2},
   {n:15, sec:"LOVE",   who:"Jacob, Steele, Paris, Shiah & Nyeema", title:"Perfect People · The Walls Group", kind:"track", file:"tracks/15-perfect-people.mp3", start:0, end:227.8},
-  {n:"inter",    sec:"LOVE",   who:"",          title:"Intermission",                      kind:"live", liveLabel:"10 minutes · clock and money minute on screen, no sound", inter:true},
+  {n:"inter",    sec:"LOVE",   who:"",          title:"Intermission · house music",        kind:"track", file:"tracks/00-preshow.m4a", start:0, inter:true, fade:4000, note:"The preshow mix again. GO on the money minute fades it out."},
   {n:"money",    sec:"LOVE",   who:"",          title:"Money minute · For the Love of Money", kind:"track", file:"tracks/money-minute.mp3", start:0, inter:true, money:true, fade:6000},
   {n:"growth",   sec:"GROWTH", who:"Aliyah",    title:"Intro: Growth",                     kind:"live", liveLabel:"Host · section card, no sound", section:true},
   {n:16, sec:"GROWTH", who:"Paris",              title:"As Soon as I Get Home · The Wiz",   kind:"track", file:"tracks/16-as-soon-as-i-get-home.mp3", start:3.95, end:200.9},
@@ -452,7 +452,7 @@ const CUES = [
   {n:21, sec:"GROWTH", who:"Cooper",             title:"My Way · Frank Sinatra",            kind:"track", file:"tracks/21-my-way.mp3", start:11.27},
   {n:"finale",   sec:"FINALE", who:"Aliyah",    title:"Intro: Finale",                     kind:"live", liveLabel:"Host · section card, no sound", section:true},
   {n:22, sec:"FINALE", who:"Full Cast",          title:"Finale B · RENT",                   kind:"track", file:"tracks/22-finale-b.mp3", start:1.11, end:160.3},
-  {n:"bows",     sec:"FINALE", who:"Full Cast",  title:"Bows",                              kind:"live", liveLabel:"Bows · cast names roll, no sound", bows:true},
+  {n:"bows",     sec:"FINALE", who:"Full Cast",  title:"Bows · house music",                kind:"track", file:"tracks/00-preshow.m4a", start:0, bows:true, fade:4000, note:"Cast names roll on screen; the house mix plays out. Esc fades it."},
 ];
 const num = c => typeof c.n === "number" ? c.n : "";
 let interAt = 0;
