@@ -1,5 +1,5 @@
 /* The house music playlist. start/end trim dead air; gain evens out the loudness. */
-window.HOUSE_BUILD = "Dec 4 \u00b7 2:12 PM";
+window.HOUSE_BUILD = "Dec 4 \u00b7 3:47 PM";
 window.HOUSE = [
  {
   "file": "house/01-holly-jolly-christmas-buble.mp3",
