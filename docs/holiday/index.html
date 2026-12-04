@@ -1,0 +1,1036 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Holiday Extravaganza · Show Board</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+:root{
+  --red:#C8102E; --red-d:#8C0A1E; --green:#0B5D3B; --green-d:#063A25;
+  --snow:#FFF8EA; --gold:#F6C453; --ink:#1B1613;
+}
+body.v-proj #board, body.v-board #proj{display:none}
+
+/* =====================================================================
+   THE BOARD (operator)
+   ===================================================================== */
+body.v-board{background:#0e1210;color:#e8ece8;font:14.5px/1.4 "IBM Plex Sans",system-ui,sans-serif;overflow:hidden}
+#board{display:grid;grid-template-rows:auto 1fr;height:100vh}
+.top{display:flex;align-items:center;gap:20px;padding:9px 18px;border-bottom:1px solid #25302a;background:#131916}
+.top h1{font:700 25px/1 "Barlow Condensed",sans-serif;letter-spacing:.045em;text-transform:uppercase;margin:0}
+.top .sub{color:#8d9a92;font-size:12.5px;margin-top:3px}
+.top .aud{margin-left:auto;font-size:12.5px;color:#8d9a92;text-align:right;line-height:1.35}
+.top .aud b{color:#8ff0b6;font-weight:600}
+.top .aud b.wait{color:#ffd27a}
+.top .clock{font:600 34px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.top .build{color:#6f7c75;font-size:11.5px;text-align:right;margin-top:2px}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) 430px;min-height:0}
+.left{display:flex;flex-direction:column;min-height:0;padding:12px 14px 14px 16px;gap:9px}
+.right{overflow:auto;border-left:1px solid #25302a;padding:12px;display:flex;flex-direction:column;gap:10px;background:#111613}
+.nowbar{display:flex;align-items:baseline;gap:10px;min-height:26px}
+.nowbar .lbl{font:700 12.5px "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#ff8d9c}
+.nowbar b{font:600 23px/1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.nowbar span.s{color:#8d9a92;font-size:13px}
+.gorow{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:10px}
+.go{height:112px;border:0;border-radius:12px;background:var(--red);color:#fff;cursor:pointer;display:flex;align-items:center;gap:22px;padding:0 26px;text-align:left;font-family:"Barlow Condensed",sans-serif;box-shadow:0 5px 0 #7c0a1b}
+.go:active{transform:translateY(3px);box-shadow:0 2px 0 #7c0a1b}
+.go .gk{font:700 78px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em}
+.go .gn{min-width:0;display:block}
+.go .gn b{display:block;font:600 31px/1.05 "Barlow Condensed",sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go .gn small{display:block;font:500 16px/1.25 "IBM Plex Sans",sans-serif;opacity:.92;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.go.end{background:#2a332e;box-shadow:0 5px 0 #171d1a;color:#9aa69f}
+.hbtn{height:112px;border-radius:12px;border:2px solid #2f3c35;background:#18201c;color:#cdd6d0;cursor:pointer;font-family:"Barlow Condensed",sans-serif;padding:8px 12px;text-align:center}
+.hbtn .h1{font:700 13px/1 "Barlow Condensed",sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#93a199}
+.hbtn .h2{font:700 40px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;margin:7px 0 5px}
+.hbtn .h3{font:500 12.5px/1.2 "IBM Plex Sans",sans-serif;color:#93a199}
+.hbtn.on{background:#0f3d28;border-color:#2fbf71;color:#fff}
+.hbtn.on .h1,.hbtn.on .h3{color:#a9e9c4}
+.hbtn.lock{opacity:.55}
+.keys{color:#77847d;font-size:12px}
+.keys kbd{font:600 11.5px "IBM Plex Sans",sans-serif;background:#1c2420;border:1px solid #2c3832;border-radius:4px;padding:1px 5px;color:#c9d2cc}
+.cues{position:relative;flex:1;min-height:0;overflow:auto;border:1px solid #25302a;border-radius:10px;background:#131916}
+.cue{display:grid;grid-template-columns:54px 24px minmax(0,1fr) auto 60px;gap:10px;align-items:center;padding:5px 12px;border-bottom:1px solid #1e2823;cursor:pointer}
+.cue:hover{background:#18201c}
+.cue .t{font:600 18px "Barlow Condensed",sans-serif;color:var(--gold);font-variant-numeric:tabular-nums}
+.cue .n{color:#6f7c75;font:600 14px "Barlow Condensed",sans-serif;text-align:right}
+.cue .l b{display:block;font:600 19px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.01em}
+.cue .l span{display:block;color:#8d9a92;font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cue.act{border-top:2px solid #2c3832}
+.cue.act .l b{font-size:22px;text-transform:uppercase;letter-spacing:.03em}
+.cue.brk .l b{color:#a9e9c4}
+.cue .tg{font:700 11.5px "Barlow Condensed",sans-serif;letter-spacing:.09em;text-transform:uppercase;padding:3px 7px;border-radius:5px;white-space:nowrap}
+.tg.up{background:#12492f;color:#8ff0b6}.tg.down{background:#3a2025;color:#ffb3bd}.tg.trk{background:#4a3a10;color:#ffe08a}
+.cue .st{font:700 13px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-align:right}
+.cue.cur{background:#3a0e17;box-shadow:inset 5px 0 0 var(--red)}
+.cue.cur .st{color:#ff8d9c}
+.cue.sb{background:#0f2a1e;box-shadow:inset 5px 0 0 #2fbf71}
+.cue.sb .st{color:#8ff0b6}
+.cue.done:not(.cur):not(.sb){opacity:.5}
+.panel{border:1px solid #25302a;border-radius:10px;background:#151c18;padding:11px 12px}
+.panel h2{font:700 14px "Barlow Condensed",sans-serif;letter-spacing:.12em;text-transform:uppercase;margin:0 0 8px;color:#a3b0a8;display:flex;align-items:center;gap:8px}
+.panel h2 .r{margin-left:auto;font:500 12px "IBM Plex Sans",sans-serif;letter-spacing:0;text-transform:none;color:#8d9a92}
+.btn{font:600 13px "IBM Plex Sans",sans-serif;background:#1d2621;color:#dfe6e1;border:1px solid #303d36;border-radius:7px;padding:7px 10px;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#243029}
+.btn.on{background:#5a1220;border-color:#c8102e;color:#fff}
+.btn.grn.on{background:#0f3d28;border-color:#2fbf71}
+.btn kbd{font:600 11px "IBM Plex Sans",sans-serif;opacity:.65;margin-left:5px}
+.btns{display:flex;flex-wrap:wrap;gap:6px}
+.fad{display:grid;grid-template-columns:86px 1fr 44px;align-items:center;gap:8px;margin:7px 0}
+.fad label{color:#a3b0a8;font-size:12.5px}
+.fad output{font:600 15px "Barlow Condensed",sans-serif;text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:#2fbf71;height:22px}
+.np{background:#101512;border:1px solid #232d27;border-radius:8px;padding:8px 10px;margin:6px 0 8px}
+.np .a{font:600 18px/1.15 "Barlow Condensed",sans-serif}
+.np .b{color:#8d9a92;font-size:12px;display:flex;justify-content:space-between;margin-top:2px}
+.bar{height:5px;background:#232d27;border-radius:3px;margin-top:6px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:#2fbf71}
+.bar.t i{background:var(--gold)}
+.pl{max-height:250px;overflow:auto;border:1px solid #232d27;border-radius:8px;margin-top:8px}
+details.plw{margin-top:8px}
+details.plw summary{cursor:pointer;color:#cdd6d0;font:600 13px "IBM Plex Sans",sans-serif;padding:4px 0}
+.pl .tr{display:grid;grid-template-columns:22px minmax(0,1fr) 40px;gap:6px;align-items:center;padding:4px 8px;border-bottom:1px solid #1b2420;font-size:12.5px;cursor:pointer}
+.pl .tr:hover{background:#18201c}
+.pl .tr.cur{background:#0f2a1e}
+.pl .tr.off .nm{opacity:.4;text-decoration:line-through}
+.pl .tr .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl .tr .nm em{font-style:normal;color:#8d9a92}
+.pl .tr .d{color:#8d9a92;text-align:right;font-variant-numeric:tabular-nums}
+.pl .tr.bad .nm{color:#ff8d9c}
+.note{color:#8d9a92;font-size:12px;margin-top:6px}
+.warn{color:#ffd27a}
+.pvw{position:relative;width:100%;aspect-ratio:16/9;background:#000;border-radius:8px;overflow:hidden;border:1px solid #25302a}
+.pvw iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
+.pstat{font-size:12px;color:#ffb3bd}.pstat.ok{color:#8ff0b6}
+.tog{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;font-size:12.5px;color:#cdd6d0}
+.tog label{display:flex;align-items:center;gap:6px;cursor:pointer}
+#arm{position:fixed;inset:0;background:rgba(8,11,9,.93);display:grid;place-items:center;z-index:50;cursor:pointer;text-align:center}
+#arm .box{max-width:620px;padding:30px}
+#arm h3{font:700 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px}
+#arm p{color:#b5c0b9;font-size:15.5px;margin:6px 0}
+#arm .start{display:inline-block;margin-top:18px;background:var(--red);color:#fff;font:700 24px "Barlow Condensed",sans-serif;letter-spacing:.08em;text-transform:uppercase;padding:13px 26px;border-radius:10px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#f6c453;color:#221a05;font:600 14px "IBM Plex Sans",sans-serif;padding:9px 16px;border-radius:8px;opacity:0;transition:opacity .25s;pointer-events:none;z-index:40}
+#toast.on{opacity:1}
+
+/* =====================================================================
+   THE SCREEN (audience)
+   ===================================================================== */
+body.v-proj{background:#000;overflow:hidden}
+body.v-proj.idle{cursor:none}
+#proj{position:fixed;inset:0;overflow:hidden;background:var(--bg);transition:background-color .45s;
+  --bg:var(--red);--deep:var(--red-d);--alt:var(--green);--altd:var(--green-d)}
+#proj[data-bg="green"]{--bg:var(--green);--deep:var(--green-d);--alt:var(--red);--altd:var(--red-d)}
+#proj[data-bg="pine"]{--bg:#0A3423;--deep:#041F15;--alt:var(--red);--altd:var(--red-d)}
+#glow{position:absolute;inset:0;background:
+  radial-gradient(ellipse 70% 62% at 50% 46%,rgba(255,255,255,.14),rgba(255,255,255,0) 64%),
+  radial-gradient(ellipse 120% 105% at 50% 50%,rgba(0,0,0,0) 56%,rgba(0,0,0,.3))}
+#snow{position:absolute;inset:0;width:100%;height:100%}
+.knit{position:absolute;left:0;right:0;height:7.4vh;background-color:var(--deep);background-repeat:repeat-x;background-size:auto 100%;image-rendering:pixelated;transition:background-color .45s}
+.knit.top{top:0}
+.knit.bot{bottom:0}
+#stagewrap{position:absolute;left:50%;top:50%;width:1920px;height:1080px;transform:translate(-50%,-50%)}
+#stage{transition:opacity .3s ease, transform .3s ease}
+#stage.out{opacity:0;transform:scale(.985)}
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:108px 120px;color:var(--snow)}
+.big{font-family:"Alfa Slab One",serif;font-weight:400;line-height:1;color:var(--snow);text-shadow:.042em .052em 0 var(--deep);white-space:nowrap;display:inline-block;position:relative}
+.scr{font-family:"Yellowtail",cursive;color:var(--gold);line-height:1.05;rotate:-3deg;white-space:nowrap;display:inline-block;text-shadow:.03em .04em 0 var(--deep);padding:0 .12em}
+.info{font-family:"Barlow Condensed",sans-serif;font-weight:600;letter-spacing:.02em;line-height:1.14}
+@keyframes pop{0%{opacity:0;transform:translateY(46px) scale(.9)}62%{opacity:1;transform:translateY(-7px) scale(1.02)}100%{opacity:1;transform:none}}
+@keyframes rise{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+@keyframes scrIn{from{clip-path:inset(-30% 100% -30% -6%);opacity:.3}to{clip-path:inset(-30% -6% -30% -6%);opacity:1}}
+.a-pop{animation:pop .78s cubic-bezier(.2,.9,.25,1.08) both;animation-delay:calc(var(--i,0)*115ms + 160ms)}
+.a-rise{animation:rise .6s ease-out both;animation-delay:calc(var(--i,0)*115ms + 160ms)}
+.a-scr{animation:scrIn .85s cubic-bezier(.4,0,.2,1) both;animation-delay:calc(var(--i,0)*115ms + 160ms)}
+.burst{position:absolute;display:grid;place-items:center;rotate:11deg;animation:burstIn .7s cubic-bezier(.2,1.5,.4,1) both;animation-delay:.9s}
+.burst svg{position:absolute;inset:0;width:100%;height:100%;animation:spin 46s linear infinite;filter:drop-shadow(7px 8px 0 var(--deep))}
+.burst .bt{position:relative;font-family:"Alfa Slab One",serif;color:var(--red-d);line-height:.95;text-align:center}
+.burst .bt small{display:block;font:700 .46em/1.05 "Barlow Condensed",sans-serif;letter-spacing:.03em;margin-top:.12em}
+@keyframes burstIn{from{opacity:0;transform:scale(.2) rotate(-70deg)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:rotate(360deg)}}
+.spons{font:600 42px/1 "Barlow Condensed",sans-serif;letter-spacing:.03em;display:flex;align-items:baseline;gap:16px;justify-content:center;margin-top:34px;white-space:nowrap}
+.spons i{font:400 50px/1 "Yellowtail",cursive;color:var(--gold)}
+.spons b{font:400 42px/1 "Alfa Slab One",serif}
+.pillbig{display:inline-block;background:var(--snow);color:var(--red-d);font:400 78px/1 "Alfa Slab One",serif;padding:18px 44px 22px;border-radius:999px;box-shadow:9px 10px 0 var(--deep);margin-top:30px;white-space:nowrap}
+/* schedule */
+.rows{display:flex;flex-direction:column;gap:8px;margin-top:18px;width:1640px}
+.row{display:grid;grid-template-columns:236px minmax(0,1fr) auto;align-items:center;gap:38px;text-align:left;padding:12px 34px 15px;border-radius:22px}
+.row .t{font:400 78px/1 "Alfa Slab One",serif;color:var(--gold);text-align:right;text-shadow:.04em .05em 0 var(--deep)}
+.row .n{font:400 62px/1.04 "Alfa Slab One",serif;white-space:nowrap}
+.row .n small{display:block;font:600 35px/1.2 "Barlow Condensed",sans-serif;letter-spacing:.02em;opacity:.95;margin-top:5px;white-space:nowrap}
+.row.past > *{opacity:.38}
+.row.hl{background:var(--snow);color:var(--ink);box-shadow:9px 10px 0 var(--deep)}
+.row.hl .t{color:var(--red);text-shadow:none}
+.row .pill{font:700 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.07em;text-transform:uppercase;background:var(--red);color:#fff;padding:9px 20px 10px;border-radius:999px;white-space:nowrap}
+/* two-column slides */
+.two{display:grid;grid-template-columns:1.12fr .88fr;gap:70px;align-items:center;width:100%}
+.two .l{text-align:left;display:flex;flex-direction:column;align-items:flex-start}
+.two .r{display:flex;justify-content:center}
+.items{list-style:none;margin:20px 0 0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:16px 44px;font:600 41px/1.05 "Barlow Condensed",sans-serif;letter-spacing:.015em}
+.items li{position:relative;padding-left:46px}
+.items li:before{content:"";position:absolute;left:0;top:.12em;width:30px;height:30px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+.items small{display:block;font:500 27px/1.15 "Barlow Condensed",sans-serif;opacity:.92;margin-top:3px}
+.card{background:var(--snow);color:var(--ink);border-radius:30px;padding:38px 44px;box-shadow:16px 18px 0 var(--deep);rotate:2deg;text-align:center}
+.card .ch{font:700 40px/1.1 "Barlow Condensed",sans-serif;letter-spacing:.02em;color:var(--green-d)}
+.card .cl{font:600 34px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;color:#5b5148;margin-top:26px}
+.card .cv{font:400 112px/1 "Alfa Slab One",serif;color:var(--red);margin-top:4px}
+.card .rule{height:5px;margin:26px 10px 0;background:repeating-linear-gradient(90deg,var(--red) 0 18px,transparent 18px 30px)}
+.card .qr{width:440px;height:440px;display:block;margin:0 auto}
+.card .qh{font:400 50px/1 "Alfa Slab One",serif;color:var(--red);margin-top:16px}
+.card .qs{font:600 31px/1.15 "Barlow Condensed",sans-serif;color:#40372f;margin-top:8px}
+.coupon{margin-top:16px;border:4px dashed var(--green);border-radius:16px;padding:10px 18px 12px;font:600 30px/1.1 "Barlow Condensed",sans-serif;color:var(--green-d)}
+.coupon b{display:block;font:400 46px/1.05 "Alfa Slab One",serif;color:var(--green);letter-spacing:.02em}
+.dates{margin-top:34px;display:flex;flex-direction:column;gap:16px}
+.dates div b{display:block;font:400 56px/1 "Alfa Slab One",serif;color:var(--gold);text-shadow:.04em .05em 0 var(--deep)}
+.dates div span{display:block;font:600 44px/1.15 "Barlow Condensed",sans-serif;letter-spacing:.02em;margin-top:4px}
+/* all afternoon */
+.grid4{display:grid;grid-template-columns:auto auto;gap:34px 90px;margin-top:40px;justify-content:center}
+.grid4 .g{font:400 76px/1 "Alfa Slab One",serif;text-shadow:.042em .052em 0 var(--deep);text-align:left;position:relative;padding-left:78px;white-space:nowrap}
+.grid4 .g:before{content:"";position:absolute;left:0;top:.1em;width:56px;height:56px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+/* santa hat */
+.hat{position:absolute;left:-.34em;top:-.47em;width:.74em;height:.6em;rotate:-17deg;overflow:visible}
+/* marquee */
+.marq{position:relative;width:1600px;height:720px;border-radius:46px;background:var(--deep);border:8px solid var(--snow);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 16px var(--bg),0 0 0 23px var(--gold)}
+.bulb{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 16px 6px rgba(255,214,102,.8);animation:chase 1.5s steps(1) infinite}
+@keyframes chase{0%{opacity:1}34%{opacity:.22}100%{opacity:.22}}
+/* dance */
+.wave span{display:inline-block;animation:bob 2.2s ease-in-out infinite;animation-delay:calc(var(--k)*95ms)}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-20px) rotate(-3.5deg)}}
+.twk{position:absolute;width:64px;height:64px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%);animation:twk 2.6s ease-in-out infinite}
+@keyframes twk{0%,100%{transform:scale(.55) rotate(0);opacity:.55}50%{transform:scale(1.1) rotate(45deg);opacity:1}}
+/* overlays */
+#wipe{position:absolute;top:-30%;bottom:-30%;left:-100%;width:300%;transform:translateX(-116%) skewX(-16deg);pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--snow) 0 9vw,var(--red) 9vw 18vw,var(--snow) 18vw 27vw,var(--green) 27vw 36vw)}
+#dim{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none}
+#blk{position:absolute;inset:0;background:#000;opacity:0;transition:opacity .45s;pointer-events:none}
+#blk.on{opacity:1}
+#fsh{position:absolute;left:50%;bottom:9vh;transform:translateX(-50%);background:rgba(0,0,0,.6);color:#fff;font:500 15px "IBM Plex Sans",sans-serif;padding:8px 14px;border-radius:8px;transition:opacity .6s}
+body.idle #fsh, body.fs #fsh{opacity:0}
+</style>
+</head>
+<body>
+
+<!-- ============================ BOARD ============================ -->
+<div id="board">
+  <header class="top">
+    <div>
+      <h1>The Great Downtown Holiday Extravaganza</h1>
+      <div class="sub">Show board · Saturday, December 5 · The Historic Broadway Theater</div>
+    </div>
+    <div class="aud" id="aud"></div>
+    <div>
+      <div class="clock" id="clock">--:--</div>
+      <div class="build">Build Dec 4 · 1:22 PM</div>
+    </div>
+  </header>
+  <main class="cols">
+    <section class="left">
+      <div class="nowbar"><span class="lbl">On now</span><b id="nowT">Nothing fired yet</b><span class="s" id="nowS"></span></div>
+      <div class="gorow">
+        <button class="go" id="go"><span class="gk">GO</span><span class="gn"><b id="goT"></b><small id="goS"></small></span></button>
+        <button class="hbtn" id="hbtn"><div class="h1">House music · H</div><div class="h2" id="hState">DOWN</div><div class="h3" id="hHint"></div></button>
+      </div>
+      <div class="keys"><kbd>Space</kbd> GO &nbsp; <kbd>↑</kbd><kbd>↓</kbd> choose the next cue &nbsp; <kbd>H</kbd> house music up or down &nbsp; <kbd>N</kbd> next house song &nbsp; <kbd>B</kbd> black &nbsp; <kbd>←</kbd><kbd>→</kbd> flip the rotating slide &nbsp; <kbd>Esc</kbd> fade the track</div>
+      <div class="cues" id="cues"></div>
+    </section>
+    <aside class="right">
+      <div class="panel">
+        <h2>House music <span class="r" id="hCount"></span></h2>
+        <div class="np"><div class="a" id="hNow">No song loaded</div><div class="b"><span id="hArt"></span><span id="hTime"></span></div><div class="bar"><i id="hBar"></i></div></div>
+        <div class="fad"><label for="hLevel">Level</label><input type="range" id="hLevel" min="0" max="100" step="1"><output id="hLevelV"></output></div>
+        <div class="btns">
+          <button class="btn" id="hNext">Next song<kbd>N</kbd></button>
+          <button class="btn grn" id="hShuf">Shuffle</button>
+          <button class="btn" id="hAdd">Add songs from this computer</button>
+        </div>
+        <details class="plw"><summary id="plSum">Playlist</summary>
+          <div class="pl" id="pl"></div>
+          <div class="note" id="hNote">Click a song to jump to it. Untick a song to leave it out.</div>
+        </details>
+        <input type="file" id="picker" accept="audio/*" multiple hidden>
+      </div>
+      <div class="panel">
+        <h2>Track · Ave Maria <span class="r" id="tState">Loading</span></h2>
+        <div class="np"><div class="a">Tasha Wilson-Hatchett</div><div class="b"><span>Piano accompaniment in D</span><span id="tTime"></span></div><div class="bar t"><i id="tBar"></i></div></div>
+        <div class="fad"><label for="tLevel">Level</label><input type="range" id="tLevel" min="0" max="100" step="1"><output id="tLevelV"></output></div>
+        <div class="btns">
+          <button class="btn" id="tFade">Fade out<kbd>Esc</kbd></button>
+          <button class="btn" id="tStop">Stop now<kbd>Shift Esc</kbd></button>
+          <button class="btn" id="tPause">Pause<kbd>P</kbd></button>
+        </div>
+      </div>
+      <div class="panel">
+        <h2>Screen <span class="r pstat" id="pstat">Screen not open</span></h2>
+        <div class="pvw"><iframe id="pv" title="Screen preview"></iframe></div>
+        <div class="btns" style="margin-top:8px">
+          <button class="btn" id="popout">Open the screen window</button>
+          <button class="btn" id="bBlack">Black<kbd>B</kbd></button>
+          <button class="btn" id="lPrev">◀ Slide</button>
+          <button class="btn" id="lNext">Slide ▶</button>
+          <button class="btn" id="lHold">Hold this slide</button>
+        </div>
+        <div class="fad"><label for="bright">Brightness</label><input type="range" id="bright" min="30" max="100" step="1"><output id="brightV"></output></div>
+        <div class="note">Slides in the rotation between acts:</div>
+        <div class="tog" id="tog"></div>
+      </div>
+    </aside>
+  </main>
+  <div id="arm"><div class="box">
+    <h3 id="armT">Holiday Extravaganza show board</h3>
+    <p id="armP">Nothing plays until you press GO. Open the screen window from the Screen panel and drag it to the projector.</p>
+    <div class="start">Click to start the board</div>
+  </div></div>
+  <div id="toast"></div>
+</div>
+
+<!-- ============================ SCREEN ============================ -->
+<div id="proj" data-bg="red">
+  <div id="glow"></div>
+  <canvas id="snow"></canvas>
+  <div id="stagewrap"><div id="stage" class="slide"></div></div>
+  <div class="knit top"></div><div class="knit bot"></div>
+  <div id="wipe"></div>
+  <div id="dim"></div>
+  <div id="blk"></div>
+  <div id="fsh">Double-click or press F for full screen</div>
+</div>
+
+<script>document.write('<script src="house.js?'+Date.now()+'"><\/script>');</script>
+<script>
+/* =====================================================================
+   SHARED: the show itself. Board and screen both read this.
+   ===================================================================== */
+const QS = new URLSearchParams(location.search);
+const IS_PROJ = QS.get("view") === "projection", IS_PREVIEW = QS.has("preview");
+document.body.classList.add(IS_PROJ ? "v-proj" : "v-board");
+const BUILD = "Dec 4 · 1:22 PM";
+const QR = {"give": {"n": 33, "d": "M0 0h7v1h-7zM11 0h1v1h-1zM14 0h5v1h-5zM22 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h2v1h-2zM14 2h3v1h-3zM19 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM11 3h3v1h-3zM17 3h4v1h-4zM23 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM13 4h3v1h-3zM17 4h4v1h-4zM22 4h2v1h-2zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM10 7h4v1h-4zM15 7h1v1h-1zM17 7h2v1h-2zM21 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h2v1h-2zM13 8h1v1h-1zM16 8h10v1h-10zM27 8h2v1h-2zM30 8h1v1h-1zM0 9h2v1h-2zM3 9h3v1h-3zM8 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM22 9h2v1h-2zM25 9h1v1h-1zM29 9h2v1h-2zM1 10h1v1h-1zM5 10h2v1h-2zM8 10h3v1h-3zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM20 10h2v1h-2zM23 10h4v1h-4zM29 10h1v1h-1zM31 10h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM11 11h2v1h-2zM15 11h5v1h-5zM21 11h1v1h-1zM23 11h2v1h-2zM31 11h2v1h-2zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h3v1h-3zM10 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM18 12h5v1h-5zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h2v1h-2zM1 13h1v1h-1zM7 13h1v1h-1zM15 13h3v1h-3zM19 13h1v1h-1zM22 13h2v1h-2zM25 13h1v1h-1zM27 13h1v1h-1zM29 13h2v1h-2zM0 14h1v1h-1zM2 14h1v1h-1zM5 14h5v1h-5zM11 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h2v1h-2zM28 14h1v1h-1zM31 14h1v1h-1zM3 15h3v1h-3zM11 15h2v1h-2zM14 15h2v1h-2zM19 15h5v1h-5zM25 15h3v1h-3zM2 16h2v1h-2zM5 16h4v1h-4zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h4v1h-4zM20 16h5v1h-5zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM15 17h4v1h-4zM22 17h2v1h-2zM25 17h1v1h-1zM29 17h3v1h-3zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM10 18h1v1h-1zM12 18h4v1h-4zM18 18h1v1h-1zM22 18h2v1h-2zM25 18h3v1h-3zM29 18h1v1h-1zM31 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h2v1h-2zM14 19h1v1h-1zM16 19h2v1h-2zM19 19h3v1h-3zM24 19h1v1h-1zM27 19h1v1h-1zM0 20h2v1h-2zM4 20h3v1h-3zM8 20h2v1h-2zM12 20h2v1h-2zM15 20h4v1h-4zM24 20h1v1h-1zM26 20h1v1h-1zM28 20h2v1h-2zM0 21h3v1h-3zM8 21h1v1h-1zM13 21h2v1h-2zM18 21h3v1h-3zM23 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM31 21h1v1h-1zM2 22h6v1h-6zM10 22h2v1h-2zM14 22h2v1h-2zM17 22h1v1h-1zM20 22h2v1h-2zM23 22h3v1h-3zM27 22h1v1h-1zM31 22h1v1h-1zM2 23h2v1h-2zM5 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM21 23h2v1h-2zM25 23h2v1h-2zM28 23h1v1h-1zM31 23h2v1h-2zM0 24h3v1h-3zM4 24h4v1h-4zM9 24h1v1h-1zM13 24h1v1h-1zM15 24h2v1h-2zM19 24h4v1h-4zM24 24h6v1h-6zM32 24h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM15 25h4v1h-4zM20 25h1v1h-1zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h2v1h-2zM0 26h7v1h-7zM9 26h2v1h-2zM12 26h4v1h-4zM17 26h2v1h-2zM21 26h2v1h-2zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h3v1h-3zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM16 28h5v1h-5zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h2v1h-2zM13 29h1v1h-1zM15 29h1v1h-1zM19 29h1v1h-1zM23 29h2v1h-2zM26 29h3v1h-3zM30 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM18 30h2v1h-2zM21 30h1v1h-1zM23 30h2v1h-2zM26 30h3v1h-3zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h6v1h-6zM16 31h6v1h-6zM23 31h3v1h-3zM0 32h7v1h-7zM10 32h2v1h-2zM14 32h4v1h-4zM21 32h4v1h-4zM26 32h1v1h-1zM29 32h1v1h-1zM32 32h1v1h-1z"}, "tix": {"n": 33, "d": "M0 0h7v1h-7zM8 0h3v1h-3zM12 0h3v1h-3zM18 0h3v1h-3zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h3v1h-3zM16 1h1v1h-1zM18 1h1v1h-1zM21 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM20 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM11 3h2v1h-2zM14 3h3v1h-3zM18 3h2v1h-2zM22 3h3v1h-3zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h5v1h-5zM14 4h2v1h-2zM20 4h1v1h-1zM22 4h2v1h-2zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h4v1h-4zM14 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM19 7h6v1h-6zM1 8h7v1h-7zM10 8h2v1h-2zM13 8h1v1h-1zM16 8h2v1h-2zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM27 8h2v1h-2zM32 8h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM12 9h1v1h-1zM14 9h10v1h-10zM26 9h2v1h-2zM29 9h4v1h-4zM0 10h3v1h-3zM5 10h2v1h-2zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h3v1h-3zM17 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM1 11h4v1h-4zM9 11h1v1h-1zM13 11h1v1h-1zM16 11h3v1h-3zM20 11h4v1h-4zM26 11h1v1h-1zM28 11h5v1h-5zM0 12h1v1h-1zM5 12h2v1h-2zM8 12h1v1h-1zM13 12h3v1h-3zM19 12h1v1h-1zM22 12h2v1h-2zM25 12h1v1h-1zM28 12h2v1h-2zM31 12h2v1h-2zM0 13h1v1h-1zM2 13h3v1h-3zM8 13h2v1h-2zM11 13h3v1h-3zM17 13h2v1h-2zM21 13h3v1h-3zM26 13h1v1h-1zM30 13h3v1h-3zM0 14h1v1h-1zM3 14h4v1h-4zM9 14h1v1h-1zM12 14h3v1h-3zM16 14h3v1h-3zM21 14h2v1h-2zM24 14h3v1h-3zM28 14h1v1h-1zM31 14h1v1h-1zM0 15h3v1h-3zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h2v1h-2zM15 15h2v1h-2zM21 15h2v1h-2zM24 15h3v1h-3zM28 15h3v1h-3zM0 16h3v1h-3zM4 16h5v1h-5zM11 16h1v1h-1zM14 16h3v1h-3zM18 16h1v1h-1zM22 16h4v1h-4zM27 16h3v1h-3zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h2v1h-2zM11 17h1v1h-1zM13 17h3v1h-3zM18 17h4v1h-4zM23 17h5v1h-5zM29 17h2v1h-2zM32 17h1v1h-1zM0 18h2v1h-2zM3 18h2v1h-2zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM15 18h1v1h-1zM17 18h2v1h-2zM20 18h3v1h-3zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h2v1h-2zM0 19h1v1h-1zM4 19h2v1h-2zM9 19h2v1h-2zM12 19h5v1h-5zM21 19h1v1h-1zM23 19h1v1h-1zM25 19h6v1h-6zM3 20h1v1h-1zM6 20h9v1h-9zM16 20h1v1h-1zM18 20h2v1h-2zM22 20h1v1h-1zM24 20h1v1h-1zM27 20h3v1h-3zM32 20h1v1h-1zM0 21h2v1h-2zM8 21h2v1h-2zM14 21h1v1h-1zM17 21h2v1h-2zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h2v1h-2zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h5v1h-5zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h2v1h-2zM16 22h2v1h-2zM20 22h2v1h-2zM25 22h1v1h-1zM27 22h5v1h-5zM0 23h1v1h-1zM3 23h3v1h-3zM8 23h1v1h-1zM11 23h3v1h-3zM18 23h2v1h-2zM21 23h6v1h-6zM28 23h3v1h-3zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM5 24h3v1h-3zM12 24h3v1h-3zM17 24h1v1h-1zM22 24h1v1h-1zM24 24h6v1h-6zM32 24h1v1h-1zM8 25h2v1h-2zM11 25h4v1h-4zM16 25h1v1h-1zM18 25h3v1h-3zM22 25h3v1h-3zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h2v1h-2zM17 26h2v1h-2zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h2v1h-2zM14 27h1v1h-1zM16 27h2v1h-2zM19 27h6v1h-6zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h2v1h-2zM15 28h1v1h-1zM17 28h2v1h-2zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h3v1h-3zM12 29h1v1h-1zM15 29h1v1h-1zM18 29h4v1h-4zM23 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h5v1h-5zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h3v1h-3zM12 31h1v1h-1zM15 31h3v1h-3zM21 31h2v1h-2zM25 31h2v1h-2zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM9 32h1v1h-1zM11 32h1v1h-1zM14 32h3v1h-3zM20 32h1v1h-1zM22 32h6v1h-6zM31 32h1v1h-1z"}};
+
+const ACTS = {
+  moses: {name:"Moses on a Motorbike",     t:"12:30", sub:"Live music"},
+  rpa:   {name:"Redline Performing Arts",  t:"1:00",  sub:"Holiday favorites, sung live"},
+  bb1:   {name:"Big Band Christmas",       t:"2:30",  sub:"Louisville Chorus and Derby City Jazz Orchestra. Sponsored by Key Outreach.", bb:true},
+  bb2:   {name:"Big Band Christmas",       t:"4:00",  sub:"The second show. Louisville Chorus and Derby City Jazz Orchestra. Sponsored by Key Outreach.", bb:true},
+  dance: {name:"DanceSensation Studios",   t:"4:45",  sub:"Live dance"},
+};
+const SCHED = ["moses","rpa","bb1","bb2","dance"];
+
+const PERF = [
+  {who:["Johnathan Johnson"],                     song:"My Favorite Things"},
+  {who:["Derrick Palmer"],                        song:"Celebrate Me Home"},
+  {who:["Marianne Zickuhr"],                      song:"Santa Baby"},
+  {who:["Marcus Fisher"],                         song:"Christmas Time Is Here"},
+  {who:["Byron Nichols"],                         song:"The Christmas Song"},
+  {who:["Cooper Bartlett","and Joseph Glaser"],   song:"White Christmas"},
+  {who:["Ashley Dean"],                           song:"O Come Emmanuel"},
+  {who:["Tasha Wilson-Hatchett"],                 song:"Ave Maria"},
+];
+
+/* slide descriptors */
+const S = {
+  welcome:{k:"welcome"}, sched:{k:"sched"}, give:{k:"give"}, fun:{k:"fun"}, santa:{k:"santa"},
+  dogfight:{k:"dogfight"}, canticles:{k:"canticles"}, lcgive:{k:"lcgive"}, thanks:{k:"thanks"},
+  soon: act => ({k:"soon", act}), act: act => ({k:"act", act}), perf: i => ({k:"perf", i}),
+};
+const SLIDE_NAMES = {welcome:"Welcome", sched:"Today's schedule", give:"Help keep our neighbors warm", fun:"All afternoon",
+  santa:"Photos with SantApplause", dogfight:"Dogfight ad", canticles:"Canticles of Christmas ad", lcgive:"Give to the Louisville Chorus",
+  thanks:"Thank you", soon:"Starting soon", act:"Title", perf:"Performer"};
+const TOGGLABLE = ["sched","give","fun","santa","dogfight","canticles","lcgive"];
+const DWELL = {give:16, canticles:16, lcgive:14, sched:14};
+const dwellOf = s => (DWELL[s.k] || 12) * 1000;
+const K = s => s.k + (s.act ? ":" + s.act : "") + (s.i != null ? ":" + s.i : "");
+
+/* the running order: one entry per GO */
+const CUES = [
+  {id:"pre",   t:"12:00", kind:"brk", label:"Pre-show", sub:"House music up. Welcome, schedule and the rotating slides.", house:"up", next:"moses",
+     loop:[S.welcome, S.sched, S.give, S.soon("moses"), S.fun, S.santa, S.dogfight, S.canticles]},
+  {id:"moses", t:"12:30", kind:"act", label:"Moses on a Motorbike", sub:"Live band. Title slide. House music fades out.", house:"down", now:"moses", slide:S.act("moses")},
+  {id:"b1",    t:"",      kind:"brk", label:"Break: Redline starting soon", sub:"House music up. Rotating slides.", house:"up", next:"rpa",
+     loop:[S.soon("rpa"), S.give, S.sched, S.fun, S.santa, S.dogfight, S.canticles]},
+  {id:"rpa",   t:"1:00",  kind:"act", label:"Redline Performing Arts", sub:"Title slide for the welcome. House music fades out.", house:"down", now:"rpa", slide:S.act("rpa")},
+  ...PERF.map((p,i)=>({id:"p"+i, t:"", kind:"perf", label:p.who.join(" "), sub:p.song + (i===7 ? ". Slide only. The track is the next GO." : ". Live music."), house:"down", now:"rpa", slide:S.perf(i)})),
+  {id:"ave",   t:"",      kind:"trk", label:"Play the Ave Maria track", sub:"Starts the piano track for Tasha. The slide stays up.", now:"rpa",
+     track:{file:"tracks/ave-maria.mp3", start:6.6, end:294.5}},
+  {id:"b2",    t:"",      kind:"brk", label:"Break: Big Band Christmas starting soon", sub:"House music up. Rotating slides. Santa is in the building 2 to 4.", house:"up", next:"bb1",
+     loop:[S.soon("bb1"), S.give, S.santa, S.sched, S.lcgive, S.canticles, S.fun, S.dogfight]},
+  {id:"bb1",   t:"2:30",  kind:"act", label:"Big Band Christmas", sub:"First show. Louisville Chorus and Derby City Jazz Orchestra. House music fades out.", house:"down", now:"bb1", slide:S.act("bb1")},
+  {id:"gayle", t:"",      kind:"perf", label:"Gayle King", sub:"Between the two shows. Name slide. House music stays down.", house:"down", next:"bb2", slide:S.act("gayle")},
+  {id:"b3",    t:"",      kind:"brk", label:"Break: Big Band Christmas starting soon", sub:"House music up (H takes it down). Chorus giving, Canticles and the rotation.", house:"up", next:"bb2",
+     loop:[S.soon("bb2"), S.lcgive, S.canticles, S.give, S.santa, S.dogfight, S.sched]},
+  {id:"bb2",   t:"4:00",  kind:"act", label:"Big Band Christmas", sub:"Second show. House music fades out.", house:"down", now:"bb2", slide:S.act("bb2")},
+  {id:"b4",    t:"",      kind:"brk", label:"Break: DanceSensation up next", sub:"House music up. Rotating slides.", house:"up", next:"dance",
+     loop:[S.soon("dance"), S.give, S.canticles, S.dogfight, S.lcgive, S.sched]},
+  {id:"dance", t:"4:45",  kind:"act", label:"DanceSensation Studios", sub:"Title slide. House music fades out.", house:"down", now:"dance", slide:S.act("dance")},
+  {id:"close", t:"",      kind:"brk", label:"Close: thank you", sub:"House music up. Thank you, giving, Canticles and Dogfight.", house:"up", done:true,
+     loop:[S.thanks, S.give, S.canticles, S.dogfight, S.lcgive]},
+];
+
+/* which slide of a rotation is up at a given moment: both windows work it out from the same clock */
+function idxAt(v, now){
+  const n = v.slides.length; if(n < 2) return 0;
+  const total = v.dwell.reduce((a,b)=>a+b, 0);
+  let pos = ((now - v.t0) % total + total) % total;
+  for(let i=0;i<n;i++){ if(pos < v.dwell[i]) return i; pos -= v.dwell[i]; }
+  return 0;
+}
+function offsetOf(v, j){ let o = 0; for(let i=0;i<j;i++) o += v.dwell[i]; return o; }
+const santaNow = () => { const d = new Date(), m = d.getHours()*60 + d.getMinutes(); return m >= 14*60 && m < 16*60; };
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+</script>
+
+<script>
+/* =====================================================================
+   THE BOARD
+   ===================================================================== */
+(function(){ if(IS_PROJ) return;
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const fmt = s => { if(!isFinite(s) || s < 0) s = 0; s = Math.round(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function loadJ(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return Object.assign({}, d, v||{}); }catch(_){ return d; } }
+const SET = loadJ("hx-set", {level:.8, trackVol:1, shuffle:true, bright:1, off:{}, hoff:{}});
+const saveSet = () => { try{ localStorage.setItem("hx-set", JSON.stringify(SET)); }catch(_){} };
+let toastT = 0;
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=> el.classList.remove("on"), 2600); }
+
+/* ---------- state ---------- */
+let cur = -1, standby = 0, lastGo = 0, armed = false;
+let loopT0 = Date.now(), loopHold = null;
+const scr = {black:false};
+try{ const p = JSON.parse(sessionStorage.getItem("hx-pos") || "null");
+  if(p && Date.now() - p.at < 8*3600*1000){ cur = p.cur; standby = p.standby; loopT0 = p.loopT0 || Date.now(); loopHold = p.loopHold ?? null;
+    $("armT").textContent = "Board reloaded";
+    $("armP").textContent = cur >= 0 ? "The screen is back on: " + CUES[cur].label + ". House music stays down until you press H or fire the next cue." : $("armP").textContent; } }catch(_){}
+const savePos = () => { try{ sessionStorage.setItem("hx-pos", JSON.stringify({cur, standby, loopT0, loopHold, at:Date.now()})); }catch(_){} };
+
+/* ---------- loading audio into memory, so the show does not depend on Wi-Fi ---------- */
+const loadStat = {n:0, ok:0, direct:0};
+async function toBlob(o){
+  loadStat.n++;
+  try{ const r = await fetch(o.file); if(!r.ok) throw 0; const b = await r.blob(); o.url = URL.createObjectURL(b); loadStat.ok++; }
+  catch(_){ o.url = o.file; loadStat.direct++; }
+  renderAud();
+}
+function renderAud(){
+  const done = loadStat.ok + loadStat.direct, el = $("aud");
+  if(!loadStat.n){ el.innerHTML = ""; return; }
+  if(done < loadStat.n) el.innerHTML = `<b class="wait">Loading audio: ${done} of ${loadStat.n}</b><br>Keep this page open until it finishes.`;
+  else if(loadStat.direct && location.protocol !== "file:") el.innerHTML = `<b class="wait">${loadStat.direct} audio file${loadStat.direct>1?"s":""} could not be preloaded</b><br>They will stream when played.`;
+  else el.innerHTML = `<b>All ${loadStat.n} audio files loaded</b><br>The show now runs without internet.`;
+}
+
+/* =====================  HOUSE MUSIC  ===================== */
+const house = {list:[], order:[], pos:-1, on:false, g:0, el:new Audio(), downAt:0, rampT:null, cur:null, bad:0};
+house.el.preload = "auto";
+const tKey = t => t.title.toLowerCase().replace(/[^a-z]+/g," ").replace(/\b(let it snow)\b.*/,"$1").trim();
+let localTracks = [];
+function buildList(){
+  house.list = (window.HOUSE || []).map(t => Object.assign({url:null}, t)).concat(localTracks);
+}
+const activeList = () => house.list.filter(t => !SET.hoff[t.file]);
+function reorder(avoid){
+  let ord = activeList().slice();
+  if(SET.shuffle){
+    for(let i=ord.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [ord[i],ord[j]] = [ord[j],ord[i]]; }
+    if(avoid && ord.length > 1 && ord[0] === avoid) ord.push(ord.shift());
+    /* keep two versions of the same song apart */
+    for(let pass=0;pass<3;pass++) for(let i=1;i<ord.length;i++){
+      if(tKey(ord[i]) !== tKey(ord[i-1])) continue;
+      for(let j=i+1;j<ord.length;j++){ if(tKey(ord[j]) !== tKey(ord[i-1]) && (j+1 >= ord.length || tKey(ord[j+1]) !== tKey(ord[i]))){ [ord[i],ord[j]] = [ord[j],ord[i]]; break; } }
+    }
+  }
+  house.order = ord;
+}
+function hVol(){ house.el.volume = clamp(SET.level * house.g * (house.cur && house.cur.gain != null ? house.cur.gain : 1), 0, 1); }
+function hRamp(to, ms, done){
+  clearInterval(house.rampT);
+  const g0 = house.g, t0 = performance.now();
+  if(ms <= 0){ house.g = to; hVol(); done && done(); return; }
+  house.rampT = setInterval(()=>{
+    const k = Math.min(1, (performance.now() - t0) / ms);
+    house.g = g0 + (to - g0) * k; hVol();
+    if(k >= 1){ clearInterval(house.rampT); house.rampT = null; done && done(); }
+  }, 40);
+}
+function hLoad(t){
+  house.cur = t; if(!t) return;
+  const a = house.el; a.src = t.url || t.file;
+  try{ a.currentTime = t.start || 0; }catch(_){}
+  a.addEventListener("loadedmetadata", ()=>{ if(house.cur === t && a.currentTime < (t.start||0)){ try{ a.currentTime = t.start||0; }catch(_){} } }, {once:true});
+  hVol();
+}
+function hAdvance(){
+  if(!house.order.length || house.order.length !== activeList().length || house.order.some(t => SET.hoff[t.file])){ reorder(house.cur); house.pos = -1; }
+  if(!house.order.length){ house.cur = null; return false; }
+  house.pos++;
+  if(house.pos >= house.order.length){ reorder(house.cur); house.pos = 0; }
+  hLoad(house.order[house.pos]); return true;
+}
+function hPlay(){ const p = house.el.play(); if(p && p.catch) p.catch(()=>{}); }
+function houseUp(ms){
+  if(trk.state === "playing"){ toast("House music is locked while the track plays. Esc fades the track."); return; }
+  house.on = true;
+  if(!activeList().length){ renderHouse(); return; }
+  if(!house.cur || SET.hoff[house.cur.file]){ hAdvance(); }
+  else if(house.el.paused && house.downAt && Date.now() - house.downAt > 45000 && house.el.currentTime > (house.cur.start||0) + 20){ hAdvance(); }
+  if(house.el.paused){ if(house.g > .001){ house.g = 0; } hVol(); hPlay(); }
+  hRamp(1, ms == null ? 2500 : ms);
+  renderHouse();
+}
+function houseDown(ms){
+  house.on = false;
+  hRamp(0, ms == null ? 3500 : ms, ()=>{ house.el.pause(); house.downAt = Date.now(); renderHouse(); });
+  renderHouse();
+}
+function toggleHouse(){ house.on ? houseDown() : houseUp(); }
+function houseNext(){
+  if(!activeList().length) return;
+  hAdvance(); if(house.on){ hVol(); hPlay(); } renderHouse();
+}
+function houseJump(t){
+  if(SET.hoff[t.file]) return;
+  let i = house.order.indexOf(t); if(i < 0){ reorder(); i = house.order.indexOf(t); }
+  house.pos = i; hLoad(t); if(house.on) hPlay(); renderHouse();
+}
+house.el.addEventListener("ended", ()=>{ house.bad = 0; if(hAdvance() && house.on) hPlay(); renderHouse(); });
+house.el.addEventListener("timeupdate", ()=>{ const t = house.cur; if(t && t.end && house.el.currentTime >= t.end && !house.el.paused){ house.bad = 0; if(hAdvance() && house.on) hPlay(); renderHouse(); } });
+house.el.addEventListener("error", ()=>{ const t = house.cur; if(!t) return; t.bad = true; house.bad++;
+  if(house.bad <= house.list.length){ setTimeout(()=>{ if(hAdvance() && house.on) hPlay(); renderHouse(); }, 400); } renderHouse(); });
+
+/* songs added on this computer live in this browser only */
+function db(){ return new Promise((res, rej)=>{ try{ const r = indexedDB.open("holiday-board", 1);
+  r.onupgradeneeded = ()=> r.result.createObjectStore("house", {keyPath:"id", autoIncrement:true});
+  r.onsuccess = ()=> res(r.result); r.onerror = ()=> rej(r.error); }catch(e){ rej(e); } }); }
+const cleanName = n => n.replace(/\.[a-z0-9]{2,4}$/i,"").replace(/^[0-9a-f]{8}-/,"").replace(/_/g," ").replace(/\s*\((official|lyric)[^)]*\)/ig,"").replace(/\s+(official|lyric)\s+(hd\s+)?(music\s+)?(video|audio).*$/i,"").trim();
+async function restoreLocal(){
+  try{ const d = await db(); const all = await new Promise((res, rej)=>{ const q = d.transaction("house").objectStore("house").getAll(); q.onsuccess = ()=> res(q.result); q.onerror = ()=> rej(q.error); });
+    localTracks = all.map(r => ({file:"local:" + r.id, lid:r.id, title:cleanName(r.name), artist:"on this computer", url:URL.createObjectURL(r.blob), local:true}));
+  }catch(_){ localTracks = []; }
+}
+async function addLocal(files){
+  try{ const d = await db();
+    for(const f of files){ await new Promise((res, rej)=>{ const tx = d.transaction("house","readwrite"); tx.objectStore("house").add({name:f.name, blob:f}); tx.oncomplete = res; tx.onerror = ()=> rej(tx.error); }); }
+    await restoreLocal(); buildList(); reorder(house.cur); renderHouse(true); toast(files.length + " song" + (files.length>1?"s":"") + " added on this computer");
+  }catch(_){ toast("Could not save those songs in this browser"); }
+}
+async function removeLocal(t){
+  try{ const d = await db(); await new Promise((res)=>{ const tx = d.transaction("house","readwrite"); tx.objectStore("house").delete(t.lid); tx.oncomplete = res; tx.onerror = res; }); }catch(_){}
+  await restoreLocal(); buildList(); reorder(house.cur); renderHouse(true);
+}
+
+/* =====================  THE TRACK (Ave Maria)  ===================== */
+const trk = {el:new Audio(), cue:CUES.find(c => c.track), state:"loading", rampT:null};
+trk.el.preload = "auto";
+function tReady(){ if(trk.state === "loading"){ trk.state = "ready"; renderTrack(); } }
+trk.el.addEventListener("canplaythrough", tReady);
+trk.el.addEventListener("error", ()=>{ trk.state = "missing"; renderTrack(); });
+trk.el.addEventListener("ended", ()=> tDone());
+trk.el.addEventListener("timeupdate", ()=>{ const c = trk.cue; if((trk.state === "playing" || trk.state === "fading") && c.track.end && trk.el.currentTime >= c.track.end) tDone(); });
+function tDone(){ clearInterval(trk.rampT); trk.rampT = null; trk.el.pause(); trk.state = "done"; trk.el.volume = SET.trackVol; renderTrack(); renderHouse(); }
+function startTrack(){
+  const a = trk.el, c = trk.cue;
+  clearInterval(trk.rampT); trk.rampT = null;
+  if(house.on || house.g > 0) houseDown(1200);
+  a.volume = SET.trackVol;
+  try{ a.currentTime = c.track.start || 0; }catch(_){}
+  const p = a.play(); if(p && p.catch) p.catch(()=>{ trk.state = "missing"; renderTrack(); });
+  trk.state = "playing"; renderTrack();
+}
+function fadeTrack(ms){
+  if(trk.state !== "playing" && trk.state !== "paused") return;
+  if(trk.state === "paused"){ tDone(); return; }
+  const a = trk.el, v0 = a.volume, t0 = performance.now(); ms = ms || 2500;
+  clearInterval(trk.rampT); trk.state = "fading"; renderTrack(); renderHouse();
+  trk.rampT = setInterval(()=>{ const k = Math.min(1, (performance.now()-t0)/ms); a.volume = clamp(v0*(1-k),0,1); if(k >= 1) tDone(); }, 40);
+}
+function stopTrack(){ if(trk.state === "playing" || trk.state === "paused" || trk.state === "fading") tDone(); }
+function pauseTrack(){
+  if(trk.state === "playing"){ trk.el.pause(); trk.state = "paused"; }
+  else if(trk.state === "paused"){ const p = trk.el.play(); if(p && p.catch) p.catch(()=>{}); trk.state = "playing"; }
+  renderTrack();
+}
+
+/* =====================  GO  ===================== */
+function go(){
+  const now = performance.now();
+  if(!armed || now - lastGo < 600) return;                 /* double-tap guard */
+  const c = CUES[standby]; if(!c) return;
+  lastGo = now;
+  if(!c.track && (trk.state === "playing" || trk.state === "paused")) fadeTrack(2000);
+  if(c.track && trk.state === "fading") tDone();
+  cur = standby; c.fired = true;
+  standby = cur + 1 < CUES.length ? cur + 1 : -1;
+  if(c.track){ startTrack(); }
+  else{
+    if(c.loop){ loopT0 = Date.now(); loopHold = null; }
+    if(c.house === "up") houseUp(); else if(c.house === "down" && (house.on || house.g > 0)) houseDown();
+  }
+  savePos(); sendState(true); render(); scrollCue(cur);
+}
+function setStandby(i){ standby = clamp(i, 0, CUES.length - 1); savePos(); render(); scrollCue(standby); }
+function scrollCue(i){ const el = document.querySelector(`.cue[data-i="${i}"]`), box = $("cues"); if(!el) return;
+  const top = el.offsetTop, room = box.clientHeight;
+  if(i === cur) box.scrollTo({top:Math.max(0, top - 52), behavior:"smooth"});            /* the live cue sits near the top, what is coming shows below it */
+  else if(top < box.scrollTop + 40 || top + el.offsetHeight > box.scrollTop + room - 40) box.scrollTo({top:Math.max(0, top - room/2), behavior:"smooth"}); }
+
+/* what the screen should be showing for the cue that is live */
+function viewCue(){ let i = cur; while(i > 0 && CUES[i].track) i--; return i >= 0 ? CUES[i] : null; }
+function viewNow(){
+  const c = viewCue();
+  if(!c) return {mode:"slide", slide:S.welcome};
+  if(c.loop){
+    let slides = c.loop.filter(s => !SET.off[s.k]); if(!slides.length) slides = [c.loop[0]];
+    return {mode:"loop", slides, dwell:slides.map(dwellOf), t0:loopT0, hold:loopHold != null ? clamp(loopHold, 0, slides.length-1) : null};
+  }
+  return {mode:"slide", slide:c.slide};
+}
+function ctxNow(){ const c = viewCue(); return c ? {now:c.now || null, next:c.next || null, done:!!c.done} : {now:null, next:"moses"}; }
+function loopStep(d){
+  const v = viewNow(); if(v.mode !== "loop" || v.slides.length < 2) return;
+  const n = v.slides.length, i = v.hold != null ? v.hold : idxAt(v, Date.now()), j = ((i + d) % n + n) % n;
+  if(loopHold != null) loopHold = j; else loopT0 = Date.now() - offsetOf(v, j);
+  savePos(); sendState(false); renderScreen();
+}
+function loopHoldToggle(){
+  const v = viewNow(); if(v.mode !== "loop") return;
+  if(loopHold != null){ loopT0 = Date.now() - offsetOf(v, v.hold); loopHold = null; } else loopHold = idxAt(v, Date.now());
+  savePos(); sendState(false); renderScreen();
+}
+
+/* =====================  board <-> screen  =====================
+   Every board has its own id and its own channel. A screen only ever listens to the board that opened it,
+   so a second copy of the board in another tab can never drive this one's screen. */
+const rid = () => Math.random().toString(36).slice(2, 10);
+let SID = null; try{ SID = sessionStorage.getItem("hx-sid"); }catch(_){}
+if(!SID){ SID = rid(); try{ sessionStorage.setItem("hx-sid", SID); }catch(_){} }
+const BOOT = rid();
+let seq = 0, projWin = null, lastProjPing = 0, bc = null;
+const targets = new Set();
+function openBC(){ try{ if(bc) bc.close(); }catch(_){} try{ bc = new BroadcastChannel("hx-" + SID); bc.onmessage = e => onMsg(e.data, null); }catch(_){ bc = null; } }
+const viewURL = extra => location.href.split("#")[0].split("?")[0] + "?view=projection" + (extra || "") + "&b=" + SID;
+function send(m){
+  m.sid = SID; m.boot = BOOT; m.seq = ++seq;
+  for(const w of [...targets]){ try{ if(!w || w.closed){ targets.delete(w); continue; } w.postMessage(m, "*"); }catch(_){ targets.delete(w); } }
+  try{ bc && bc.postMessage(m); }catch(_){}
+}
+function sendState(isGo){ send({type:"state", go:!!isGo, view:viewNow(), ctx:ctxNow(), black:scr.black, bright:SET.bright}); }
+function onMsg(d, src){
+  if(!d || typeof d !== "object") return;
+  if(d.type === "hello"){
+    if(d.b && d.b !== SID) return;
+    if(src) targets.add(src); if(!d.preview) lastProjPing = Date.now(); sendState(false); renderScreen();
+  }
+  else if(d.type === "key"){ if(src && targets.has(src)) handleKey(d); }
+  else if(d.type === "board?"){ if(d.sid === SID && d.boot !== BOOT){ try{ bc && bc.postMessage({type:"taken", to:d.boot}); }catch(_){} } }
+  else if(d.type === "taken" && d.to === BOOT){ SID = rid(); try{ sessionStorage.setItem("hx-sid", SID); }catch(_){} openBC(); $("pv").src = viewURL("&preview=1"); }
+}
+window.addEventListener("message", e => onMsg(e.data, e.source));
+openBC();
+try{ bc && bc.postMessage({type:"board?", sid:SID, boot:BOOT}); }catch(_){}
+try{ const find = new BroadcastChannel("hx-find"); find.onmessage = e => { if(e.data && e.data.type === "who") find.postMessage({type:"iam", sid:SID}); }; }catch(_){}
+
+/* =====================  drawing the board  ===================== */
+function buildCues(){
+  let n = 0;
+  $("cues").innerHTML = CUES.map((c,i)=>{
+    n++;
+    const tg = c.track ? `<span class="tg trk">Track</span>` : c.house === "up" ? `<span class="tg up">House up</span>` : `<span class="tg down">House down</span>`;
+    return `<div class="cue ${c.kind}" data-i="${i}"><div class="t">${c.t || ""}</div><div class="n">${n}</div><div class="l"><b>${esc(c.label)}</b><span>${esc(c.sub)}</span></div>${tg}<div class="st"></div></div>`;
+  }).join("");
+  $("cues").addEventListener("click", e => { const el = e.target.closest(".cue"); if(el) setStandby(+el.dataset.i); });
+}
+function schedMs(t){ if(!t) return null; const [h,m] = t.split(":").map(Number), d = new Date(); d.setHours(h < 12 ? h + 12 : h, m, 0, 0); return d.getTime(); }
+function render(){
+  document.querySelectorAll(".cue").forEach(el => { const i = +el.dataset.i;
+    el.classList.toggle("cur", i === cur); el.classList.toggle("sb", i === standby); el.classList.toggle("done", !!CUES[i].fired && i !== cur);
+    el.querySelector(".st").textContent = i === cur ? "LIVE" : i === standby ? "NEXT" : ""; });
+  const c = CUES[cur], nx = CUES[standby];
+  $("nowT").textContent = c ? c.label : "Nothing fired yet";
+  $("nowS").textContent = c ? c.sub : "The screen shows the welcome slide.";
+  $("go").classList.toggle("end", !nx);
+  $("goT").textContent = nx ? nx.label : "End of the running order";
+  renderGoSub(); renderHouse(); renderTrack(); renderScreen();
+}
+function renderGoSub(){
+  const nx = CUES[standby]; if(!nx){ $("goS").textContent = "Click any cue to line it up again."; return; }
+  let s = nx.sub; const at = schedMs(nx.t);
+  if(at){ const d = Math.round((at - Date.now())/1000);
+    s = (d > 0 ? "Scheduled " + nx.t + ", in " + (d >= 3600 ? Math.floor(d/3600) + "h " + Math.floor(d%3600/60) + "m" : fmt(d)) : "Scheduled " + nx.t + (d < -59 ? ", " + Math.floor(-d/60) + " min ago" : ", now")) + ". " + s; }
+  $("goS").textContent = s;
+}
+let plSig = "";
+function renderHouse(force){
+  const hb = $("hbtn"), act = activeList(), locked = trk.state === "playing";
+  hb.classList.toggle("on", house.on); hb.classList.toggle("lock", locked);
+  $("hState").textContent = house.on ? "UP" : "DOWN";
+  $("hHint").textContent = locked ? "Locked while the track plays" : !house.list.length ? "No songs loaded yet" : house.on ? "Press H to fade it out" : "Press H to bring it up";
+  const t = house.cur;
+  $("hNow").textContent = t ? t.title : act.length ? "Ready" : "No songs loaded yet";
+  $("hArt").textContent = t ? (t.artist || "") : "";
+  $("hCount").textContent = house.list.length && window.HOUSE_BUILD ? "List updated " + window.HOUSE_BUILD : "";
+  $("plSum").textContent = "Playlist: " + act.length + " of " + house.list.length + " songs in the mix";
+  $("hShuf").classList.toggle("on", !!SET.shuffle);
+  $("hShuf").textContent = SET.shuffle ? "Shuffle is on" : "Shuffle is off";
+  const sig = house.list.map(x => x.file + (SET.hoff[x.file]?"0":"1") + (x.bad?"b":"") + (x.dur||"")).join("|") + "@" + (t ? t.file : "");
+  if(force || sig !== plSig){ plSig = sig;
+    $("pl").innerHTML = house.list.map((x,i)=> `<div class="tr${x === t ? " cur" : ""}${SET.hoff[x.file] ? " off" : ""}${x.bad ? " bad" : ""}" data-i="${i}"><input type="checkbox" ${SET.hoff[x.file] ? "" : "checked"} title="In the mix"><div class="nm">${esc(x.title)}${x.artist ? ` <em>${esc(x.artist)}</em>` : ""}${x.bad ? " (will not play)" : ""}</div><div class="d">${x.local ? "✕" : x.end ? fmt(x.end - (x.start||0)) : ""}</div></div>`).join("")
+      || `<div class="note" style="padding:10px">No house songs yet. Songs added to the show appear here.</div>`;
+  }
+}
+function renderTrack(){
+  const st = {loading:"Loading", ready:"Ready", playing:"PLAYING", paused:"Paused", fading:"Fading out", done:"Played", missing:"Track did not load"}[trk.state];
+  $("tState").textContent = st; $("tState").className = "r" + (trk.state === "missing" ? " warn" : "");
+  $("tPause").textContent = trk.state === "paused" ? "Resume" : "Pause"; $("tPause").insertAdjacentHTML("beforeend", "<kbd>P</kbd>");
+}
+function renderScreen(){
+  const ok = Date.now() - lastProjPing < 7000;
+  $("pstat").textContent = ok ? "Screen connected" : "Screen not open"; $("pstat").className = "r pstat" + (ok ? " ok" : "");
+  $("bBlack").classList.toggle("on", scr.black);
+  const v = viewNow(), loop = v.mode === "loop";
+  $("lHold").classList.toggle("on", loop && v.hold != null);
+  $("lHold").textContent = loop && v.hold != null ? "Holding. Click to rotate" : "Hold this slide";
+  ["lPrev","lNext","lHold"].forEach(id => $(id).disabled = !loop);
+}
+function tick(){
+  const d = new Date();
+  $("clock").textContent = d.toLocaleTimeString([], {hour:"numeric", minute:"2-digit", second:"2-digit"});
+  renderGoSub();
+  const t = house.cur, a = house.el;
+  if(t && isFinite(a.duration)){ const s = t.start || 0, e = t.end || a.duration, p = clamp((a.currentTime - s) / Math.max(1, e - s), 0, 1);
+    $("hBar").style.width = (p*100).toFixed(1) + "%"; $("hTime").textContent = fmt(a.currentTime - s) + " / " + fmt(e - s); }
+  else { $("hBar").style.width = "0"; $("hTime").textContent = ""; }
+  const c = trk.cue, b = trk.el;
+  if(c && isFinite(b.duration)){ const s = c.track.start || 0, e = c.track.end || b.duration, on = trk.state === "playing" || trk.state === "paused" || trk.state === "fading";
+    const p = on ? clamp((b.currentTime - s) / (e - s), 0, 1) : trk.state === "done" ? 1 : 0;
+    $("tBar").style.width = (p*100).toFixed(1) + "%"; $("tTime").textContent = on ? fmt(b.currentTime - s) + " / " + fmt(e - s) + "  (" + fmt(e - b.currentTime) + " left)" : fmt(e - s); }
+}
+
+/* =====================  controls  ===================== */
+function handleKey(k){
+  if(!armed) return false;
+  const key = k.key;
+  if(key === " " || key === "Enter"){ go(); return true; }
+  if(key === "ArrowDown"){ setStandby((standby < 0 ? CUES.length - 1 : standby) + 1); return true; }
+  if(key === "ArrowUp"){ setStandby((standby < 0 ? CUES.length : standby) - 1); return true; }
+  if(key === "ArrowRight"){ loopStep(1); return true; }
+  if(key === "ArrowLeft"){ loopStep(-1); return true; }
+  if(key === "h" || key === "H"){ toggleHouse(); return true; }
+  if(key === "n" || key === "N"){ houseNext(); return true; }
+  if(key === "b" || key === "B"){ scr.black = !scr.black; sendState(false); renderScreen(); return true; }
+  if(key === "p" || key === "P"){ pauseTrack(); return true; }
+  if(key === "Escape"){ k.shift ? stopTrack() : fadeTrack(); return true; }
+  return false;
+}
+document.addEventListener("keydown", e => {
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(!armed){ arm(); e.preventDefault(); return; }
+  if(e.target.matches && e.target.matches("input[type=range]") && /^Arrow/.test(e.key)) return;
+  if(e.repeat && (e.key === " " || e.key === "Enter")){ e.preventDefault(); return; }
+  if(handleKey({key:e.key, shift:e.shiftKey})) e.preventDefault();
+});
+function arm(){ if(armed) return; armed = true; $("arm").style.display = "none"; sendState(false); render(); }
+$("arm").addEventListener("click", arm);
+const click = (id, fn) => $(id).addEventListener("click", e => { e.currentTarget.blur(); fn(e); });
+click("go", go); click("hbtn", toggleHouse); click("hNext", houseNext);
+click("hShuf", ()=>{ SET.shuffle = !SET.shuffle; saveSet(); reorder(house.cur); house.pos = house.order.indexOf(house.cur); renderHouse(true); });
+click("hAdd", ()=> $("picker").click());
+$("picker").addEventListener("change", e => { const f = [...e.target.files]; e.target.value = ""; if(f.length) addLocal(f); });
+click("tFade", ()=> fadeTrack()); click("tStop", stopTrack); click("tPause", pauseTrack);
+click("bBlack", ()=>{ scr.black = !scr.black; sendState(false); renderScreen(); });
+click("lPrev", ()=> loopStep(-1)); click("lNext", ()=> loopStep(1)); click("lHold", loopHoldToggle);
+click("popout", ()=>{ projWin = window.open(viewURL(), "hx_screen_" + SID, "popup=yes,width=1280,height=720"); if(projWin){ targets.add(projWin); try{ projWin.focus(); }catch(_){} } });
+$("pl").addEventListener("click", e => { const row = e.target.closest(".tr"); if(!row) return; const t = house.list[+row.dataset.i]; if(!t) return;
+  if(e.target.matches("input")){ if(e.target.checked) delete SET.hoff[t.file]; else SET.hoff[t.file] = 1; saveSet();
+    reorder(house.cur); house.pos = house.order.indexOf(house.cur);
+    if(SET.hoff[t.file] && t === house.cur){ if(activeList().length){ hAdvance(); if(house.on) hPlay(); } else { house.el.pause(); house.cur = null; } }
+    renderHouse(true); e.target.blur(); return; }
+  if(e.target.closest(".d") && t.local){ removeLocal(t); return; }
+  houseJump(t); });
+function range(id, out, get, set, fmtv){ const el = $(id); el.value = get(); $(out).textContent = fmtv(el.value);
+  el.addEventListener("input", ()=>{ set(+el.value); $(out).textContent = fmtv(el.value); saveSet(); });
+  el.addEventListener("change", ()=> el.blur()); }
+const pctv = v => v + "%";
+range("hLevel", "hLevelV", ()=> Math.round(SET.level*100), v => { SET.level = v/100; hVol(); }, pctv);
+range("tLevel", "tLevelV", ()=> Math.round(SET.trackVol*100), v => { SET.trackVol = v/100; if(!trk.rampT) trk.el.volume = SET.trackVol; }, pctv);
+range("bright", "brightV", ()=> Math.round(SET.bright*100), v => { SET.bright = v/100; sendState(false); }, pctv);
+$("tog").innerHTML = TOGGLABLE.map(k => `<label><input type="checkbox" data-k="${k}" ${SET.off[k] ? "" : "checked"}>${SLIDE_NAMES[k]}</label>`).join("");
+$("tog").addEventListener("change", e => { const k = e.target.dataset.k; if(!k) return; if(e.target.checked) delete SET.off[k]; else SET.off[k] = 1; saveSet(); sendState(false); e.target.blur(); });
+
+/* =====================  start  ===================== */
+buildCues();
+(async function(){
+  await restoreLocal(); buildList(); reorder(); render();
+  $("pv").src = viewURL("&preview=1");
+  /* the track first, then the house songs, two at a time */
+  const tr = trk.cue.track; await toBlob(tr); trk.el.src = tr.url;
+  const q = house.list.filter(t => !t.local);
+  const work = async () => { while(q.length){ const t = q.shift(); await toBlob(t); } };
+  await Promise.all([work(), work()]);
+  /* lengths for local songs and anything without a trim */
+  renderHouse(true);
+})();
+setInterval(tick, 250); setInterval(renderScreen, 2000); tick();
+window.addEventListener("beforeunload", e => { if(house.on || trk.state === "playing"){ e.preventDefault(); e.returnValue = ""; } });
+window.HX = {CUES, house, trk, go, state:()=>({cur, standby, houseOn:house.on, g:house.g, vol:house.el.volume, paused:house.el.paused, track:trk.state, song:house.cur && house.cur.title, view:viewNow()})};
+})();
+</script>
+
+<script>
+/* =====================================================================
+   THE SCREEN
+   ===================================================================== */
+(function(){ if(!IS_PROJ) return;
+const $ = id => document.getElementById(id);
+const P = $("proj"), stage = $("stage"), wrap = $("stagewrap");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- building blocks ---------- */
+const big  = (t, fit, max, i, extra) => `<div class="big a-pop" data-fit="${fit}" data-max="${max}" style="--i:${i};font-size:${max}px;${extra||""}">${t}</div>`;
+const scrp = (t, size, i, extra) => `<div class="scr a-scr" style="--i:${i};font-size:${size}px;${extra||""}">${t}</div>`;
+const info = (t, size, i, extra) => `<div class="info a-rise" style="--i:${i};font-size:${size}px;${extra||""}">${t}</div>`;
+const STAR = (()=>{ let p = []; for(let i=0;i<40;i++){ const r = i%2 ? 42 : 50, a = i*Math.PI/20; p.push((50 + r*Math.sin(a)).toFixed(2) + "," + (50 - r*Math.cos(a)).toFixed(2)); }
+  return `<svg viewBox="0 0 100 100"><polygon points="${p.join(" ")}" fill="#F6C453"/></svg>`; })();
+const burst = (html, pos, size) => `<div class="burst" style="${pos};width:${size}px;height:${size}px">${STAR}<div class="bt" style="font-size:${Math.round(size*.215)}px">${html}</div></div>`;
+const SPONS = (i, extra) => `<div class="spons a-rise" style="--i:${i};${extra||""}">Big Band Christmas <i>sponsored by</i> <b>Key Outreach</b></div>`;
+const qrSVG = q => `<svg class="qr" viewBox="-3 -3 ${q.n+6} ${q.n+6}" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${q.n+6}" height="${q.n+6}" fill="#fff"/><path d="${q.d}" fill="#111"/></svg>`;
+const HAT = `<svg class="hat" viewBox="0 0 150 120"><path d="M22 86 C30 34 74 8 112 22 C136 31 142 58 139 82 L118 76 C116 58 106 48 92 50 C104 62 110 76 112 92 Z" fill="#C8102E" stroke="#8C0A1E" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="80" width="112" height="28" rx="14" fill="#FFF8EA" stroke="#8C0A1E" stroke-width="5"/><circle cx="134" cy="86" r="15" fill="#FFF8EA" stroke="#8C0A1E" stroke-width="5"/></svg>`;
+
+function marquee(inner){
+  const W = 1600, H = 720, m = 34, step = 58, pts = [];
+  const nx = Math.round((W - 2*m - 60) / step), ny = Math.round((H - 2*m - 60) / step);
+  for(let i=0;i<=nx;i++) pts.push([m + 30 + i*(W - 2*m - 60)/nx, m]);
+  for(let i=0;i<=ny;i++) pts.push([W - m, m + 30 + i*(H - 2*m - 60)/ny]);
+  for(let i=nx;i>=0;i--) pts.push([m + 30 + i*(W - 2*m - 60)/nx, H - m]);
+  for(let i=ny;i>=0;i--) pts.push([m, m + 30 + i*(H - 2*m - 60)/ny]);
+  const bulbs = pts.map((p,i)=> `<i class="bulb" style="left:${(p[0]-8).toFixed(0)}px;top:${(p[1]-8).toFixed(0)}px;animation-delay:${-(i%3)*.5}s"></i>`).join("");
+  return `<div class="marq a-pop" style="--i:0">${bulbs}${inner}</div>`;
+}
+
+/* ---------- the slides ---------- */
+const SL = {
+  welcome: () => ({bg:"red", html:
+    scrp("The Great Downtown", 122, 0, "margin-bottom:-4px") +
+    big("HOLIDAY", 1500, 232, 1, "letter-spacing:.03em") +
+    big("EXTRAVAGANZA", 1600, 184, 2, "margin-top:10px") +
+    info("Redline Performing Arts and Louisville Chorus", 54, 4, "margin-top:46px") +
+    info("Hosted by Dawne Gee. A fundraiser for our houseless neighbors.", 38, 5, "margin-top:10px;font-weight:500") +
+    burst("FREE<small>and open to all</small>", "right:96px;top:112px", 250) }),
+
+  sched: (v, ctx) => {
+    const ni = SCHED.indexOf(ctx.now), xi = SCHED.indexOf(ctx.next);
+    const upto = ctx.done ? SCHED.length : ni >= 0 ? ni : xi >= 0 ? xi : 0;
+    return {bg:"green", html: scrp("Today on stage", 104, 0) + `<div class="rows">` + SCHED.map((id, i) => { const a = ACTS[id];
+      const st = ctx.done || i < upto ? "past" : id === ctx.now ? "hl" : (id === ctx.next && !ctx.now) ? "hl" : "";
+      const pill = st === "hl" ? `<div class="pill">${id === ctx.now ? "On now" : "Up next"}</div>` : "<div></div>";
+      return `<div class="row ${st} a-rise" style="--i:${i+1}"><div class="t">${a.t}</div><div class="n">${a.name}<small>${a.sub}</small></div>${pill}</div>`; }).join("") + `</div>` };
+  },
+
+  give: () => ({bg:"red", html: `<div class="two"><div class="l">` +
+      scrp("Help keep", 104, 0, "margin-left:-10px") +
+      `<div class="big a-pop" style="--i:1;font-size:112px;line-height:1.02;text-align:left;white-space:normal">Our Neighbors Warm</div>` +
+      info("Bring a new item for our houseless neighbors.", 42, 2, "margin-top:22px") +
+      `<ul class="items a-rise" style="--i:3"><li>Hand and toe warmers</li><li>Winter hats and beanies</li><li>Waterproof winter gloves</li><li>New warm socks</li><li>Bathroom essentials<small>Towels, toiletries, shower curtains</small></li><li>Bedding<small>Sheets, pillows, blankets</small></li></ul>` +
+    `</div><div class="r"><div class="card a-pop" style="--i:4;width:640px"><div class="ch">Can't bring an item? Give today.</div><div class="cl">Cash App or Venmo</div><div class="cv">RPA502</div><div class="rule"></div><div class="cl">Text REDLINE to</div><div class="cv">53555</div></div></div></div>` }),
+
+  fun: () => ({bg:"green", html: scrp("All afternoon", 128, 0) +
+    `<div class="grid4">` + ["Tons of vendors","Ornament making","Hot chocolate bar","Visit with Santa"].map((t,i)=> `<div class="g a-pop" style="--i:${i+1}">${t}</div>`).join("") + `</div>` +
+    info("and so much more", 50, 6, "margin-top:44px") }),
+
+  santa: () => ({bg:"green", html: scrp("Photos with", 124, 0, "margin-bottom:26px") +
+    `<div class="big a-pop" data-fit="1480" data-max="216" style="--i:1;font-size:216px">${HAT}SantApplause</div>` +
+    `<div class="pillbig a-pop" style="--i:3;margin-top:44px">2 PM to 4 PM</div>` +
+    (santaNow() ? burst("Here<br>now!", "right:110px;top:118px", 250) : "") }),
+
+  dogfight: () => ({bg:"pine", html: info("Redline Performing Arts presents", 50, 0) +
+    big("DOGFIGHT", 1440, 276, 1, "letter-spacing:.03em;margin-top:6px") +
+    scrp("the musical", 112, 2, "margin-top:-14px") +
+    `<div class="pillbig a-pop" style="--i:3;margin-top:38px">January 22-31, 2027</div>` +
+    info("Music and lyrics by Benj Pasek and Justin Paul. Book by Peter Duchan.", 33, 5, "margin-top:34px;font-weight:500") }),
+
+  canticles: () => ({bg:"green", html: `<div class="two" style="grid-template-columns:1.2fr .8fr"><div class="l">` +
+      info("Louisville Chorus presents", 46, 0) +
+      big("Canticles", 1000, 186, 1, "margin-top:4px") +
+      scrp("of Christmas", 128, 2, "margin-top:-16px;margin-left:120px") +
+      `<div class="dates a-rise" style="--i:3"><div><b>Friday, Dec 18 at 7 PM</b><span>Cathedral of the Assumption</span></div><div><b>Sunday, Dec 20 at 3 PM</b><span>St. Brigid Catholic Church</span></div></div>` +
+      info("16-piece orchestra with soprano Christina Booker.<br>Presented by Tony Walker Financial.", 40, 5, "margin-top:24px;font-weight:500") +
+    `</div><div class="r"><div class="card a-pop" style="--i:4;padding:30px 34px 28px">${qrSVG(QR.tix)}<div class="qh">Scan for tickets</div><div class="coupon">20% off with code<b>CHRISTMASTIME</b></div></div></div></div>` }),
+
+  lcgive: () => ({bg:"red", html: `<div class="two" style="grid-template-columns:1.2fr .8fr"><div class="l">` +
+      scrp("Big Band Christmas is free.", 108, 0, "margin-left:-8px") +
+      `<div class="big a-pop" style="--i:1;font-size:140px;line-height:1.04;text-align:left;white-space:normal;margin-top:14px">Your gift<br>keeps it<br>that way.</div>` +
+      info("Give to the Louisville Chorus and help keep concerts like this one free for everyone.", 46, 3, "margin-top:30px;max-width:940px") +
+      SPONS(5, "justify-content:flex-start;margin-top:44px") +
+    `</div><div class="r"><div class="card a-pop" style="--i:4;padding:30px 34px 30px">${qrSVG(QR.give)}<div class="qh">Scan to give</div><div class="qs">givebutter.com/louisvillechorus</div></div></div></div>` }),
+
+  thanks: () => ({bg:"red", html: scrp("Thank you for coming", 128, 0) +
+    big("HAPPY", 1300, 250, 1, "letter-spacing:.03em") + big("HOLIDAYS", 1500, 216, 2, "margin-top:6px") +
+    info("from Redline Performing Arts and Louisville Chorus", 52, 4, "margin-top:42px") }),
+
+  soon: v => { const a = ACTS[v.act];
+    if(a.bb) return {bg:"red", html: scrp("Starting soon", 128, 0) + big("BIG BAND", 1300, 232, 1, "letter-spacing:.02em") + big("CHRISTMAS", 1500, 196, 2, "margin-top:4px") +
+      info("Louisville Chorus and Derby City Jazz Orchestra", 54, 4, "margin-top:36px") + SPONS(5, "margin-top:20px") + burst(`${a.t}<small>PM</small>`, "right:92px;top:112px", 232)};
+    if(v.act === "rpa") return {bg:"green", html: scrp("Starting soon", 128, 0) + big("Redline", 1300, 250, 1) + big("Performing Arts", 1580, 178, 2, "margin-top:2px") +
+      info("Holiday favorites, sung live", 54, 4, "margin-top:36px") + burst(`${a.t}<small>PM</small>`, "right:92px;top:112px", 232)};
+    if(v.act === "moses") return {bg:"green", html: scrp("Up next", 132, 0) + big("Moses on a", 1300, 176, 1) + big("Motorbike", 1520, 236, 2, "margin-top:2px") +
+      info("Live music", 56, 4, "margin-top:34px") + burst(`${a.t}<small>PM</small>`, "right:92px;top:112px", 232)};
+    return {bg:"green", html: scrp("Up next", 132, 0) + big("DanceSensation", 1580, 200, 1) + big("Studios", 1100, 200, 2, "margin-top:2px") + info("Live dance", 56, 4, "margin-top:34px")};
+  },
+
+  act: v => {
+    if(v.act === "bb1" || v.act === "bb2") return {bg:"red", html: marquee(
+      info("Louisville Chorus and Derby City Jazz Orchestra", 50, 2) +
+      big("BIG BAND", 1250, 236, 3, "letter-spacing:.03em;margin-top:8px;text-shadow:.042em .052em 0 rgba(0,0,0,.5)") +
+      scrp("Christmas", 212, 4, "margin-top:-44px;rotate:-5deg") +
+      SPONS(6, "margin-top:8px"))};
+    if(v.act === "moses") return {bg:"green", html: big("Moses on a", 1320, 186, 0) + big("Motorbike", 1560, 262, 1, "margin-top:2px") + scrp("Live on stage", 122, 3, "margin-top:20px")};
+    if(v.act === "rpa") return {bg:"red", html: big("Redline", 1320, 286, 0) + big("Performing Arts", 1620, 190, 1, "margin-top:2px") + scrp("Live on stage", 122, 3, "margin-top:20px")};
+    if(v.act === "gayle") return {bg:"green", html: big("Gayle King", 1560, 300, 0) + SPONS(3, "margin-top:70px")};
+    /* dance */
+    const wave = t => [...t].map((ch,k)=> `<span style="--k:${k}">${ch}</span>`).join("");
+    return {bg:"red", html: `<i class="twk" style="left:210px;top:210px"></i><i class="twk" style="right:230px;top:250px;animation-delay:-.9s;width:46px;height:46px"></i><i class="twk" style="left:330px;bottom:230px;animation-delay:-1.6s;width:42px;height:42px"></i><i class="twk" style="right:300px;bottom:210px;animation-delay:-.4s"></i>` +
+      `<div class="big wave a-pop" data-fit="1600" data-max="212" style="--i:0;font-size:212px">${wave("DanceSensation")}</div>` + scrp("Studios", 176, 2, "margin-top:-8px")};
+  },
+
+  perf: v => { const p = PERF[v.i];
+    return {bg: v.i % 2 ? "green" : "red", html: info("Redline Performing Arts", 40, 0, "letter-spacing:.2em;text-transform:uppercase;margin-bottom:22px") +
+      p.who.map((l,j)=> `<div class="big a-pop" data-fit="1640" data-max="${p.who.length > 1 ? 168 : 196}" data-g="n" style="--i:${1+j};font-size:196px;line-height:1.06">${esc(l)}</div>`).join("") +
+      scrp(esc(p.song), 138, 3, "margin-top:26px")};
+  },
+};
+
+/* ---------- fit type to the stage ---------- */
+function fit(){
+  const groups = {};
+  stage.querySelectorAll("[data-fit]").forEach(el => {
+    const W = +el.dataset.fit, max = +el.dataset.max; el.style.fontSize = max + "px";
+    const w = el.offsetWidth; let fs = max; if(w > W) fs = max * W / w;
+    el.style.fontSize = fs.toFixed(1) + "px";
+    if(el.dataset.g){ (groups[el.dataset.g] = groups[el.dataset.g] || []).push([el, fs]); }
+  });
+  Object.values(groups).forEach(g => { const m = Math.min(...g.map(x => x[1])); g.forEach(x => x[0].style.fontSize = m.toFixed(1) + "px"); });
+}
+function layout(){ const s = Math.min(innerWidth/1920, innerHeight/1080); wrap.style.transform = `translate(-50%,-50%) scale(${s})`; }
+addEventListener("resize", layout); layout();
+
+/* ---------- the knit bands ---------- */
+(function(){
+  const zig = ["010001000100010001000100","101010101010101010101010","000100010001000100010001"], gap = "000000000000000000000000", line = "111111111111111111111111";
+  const rows = [line, gap, ...zig, gap,
+    "000001000000000001000000","001001001000000011100000","000101010000000111110000","000011100000000011100000","011111111100000111110000","000011100000001111111000","000101010000000111110000","001001001000001111111000","000001000000000001000000",
+    gap, ...zig.slice().reverse(), gap, line];
+  const c = document.createElement("canvas"); c.width = 24; c.height = rows.length; const x = c.getContext("2d");
+  x.fillStyle = "#FFF8EA"; rows.forEach((r,y)=> [...r].forEach((b,i)=>{ if(b === "1") x.fillRect(i, y, 1, 1); }));
+  const url = `url(${c.toDataURL()})`; document.querySelectorAll(".knit").forEach(k => k.style.backgroundImage = url);
+})();
+
+/* ---------- snow ---------- */
+let gust = 0;
+(function(){
+  const cv = $("snow"), cx = cv.getContext("2d"); let W = 0, H = 0, fl = [];
+  function size(){ W = cv.width = innerWidth; H = cv.height = innerHeight; }
+  size(); addEventListener("resize", size);
+  const N = IS_PREVIEW ? 46 : 120;
+  for(let i=0;i<N;i++){ const z = Math.random(); fl.push({x:Math.random(), y:Math.random(), r:1.2 + z*z*5.2, v:.028 + z*.05, ph:Math.random()*6.28, sw:.004 + Math.random()*.012, a:.3 + z*.55, star:z > .86, rot:Math.random()*6.28}); }
+  let last = performance.now();
+  (function step(now){
+    const dt = Math.min(.05, (now - last)/1000); last = now; gust *= Math.exp(-dt*1.4);
+    cx.clearRect(0,0,W,H); const u = H/1080, t = now/1000;
+    for(const f of fl){
+      f.y += f.v*dt*(1 + gust*2.2); f.x += (Math.sin(t*.7 + f.ph)*f.sw + gust*.22)*dt;
+      if(f.y > 1.03){ f.y = -.03; f.x = Math.random(); } if(f.x > 1.03) f.x = -.03; if(f.x < -.03) f.x = 1.03;
+      const X = f.x*W, Y = f.y*H, R = f.r*u; cx.globalAlpha = f.a;
+      if(f.star){ cx.strokeStyle = "#fff"; cx.lineWidth = Math.max(1, 1.5*u); cx.lineCap = "round"; cx.beginPath(); const rr = R*2.4, a0 = f.rot + t*.25;
+        for(let k=0;k<3;k++){ const a = a0 + k*Math.PI/3; cx.moveTo(X - Math.cos(a)*rr, Y - Math.sin(a)*rr); cx.lineTo(X + Math.cos(a)*rr, Y + Math.sin(a)*rr); } cx.stroke(); }
+      else { cx.fillStyle = "#fff"; cx.beginPath(); cx.arc(X, Y, R, 0, 6.2832); cx.fill(); }
+    }
+    cx.globalAlpha = 1; requestAnimationFrame(step);
+  })(last);
+})();
+
+/* ---------- transitions ---------- */
+let last = null, shown = null, busy = false, pend = null;
+function want(){
+  let s, ctx;
+  if(!last){ s = S.welcome; ctx = {now:null, next:"moses"}; }
+  else { const v = last.view; ctx = last.ctx || {}; s = v.mode === "loop" ? v.slides[v.hold != null ? v.hold : idxAt(v, Date.now())] : v.slide; }
+  return {s, ctx, key: K(s) + "|" + (s.k === "sched" ? JSON.stringify(ctx) : "") + (s.k === "santa" ? santaNow() : "")};
+}
+function swap(w){
+  const def = SL[w.s.k](w.s, w.ctx);
+  P.dataset.bg = def.bg; stage.innerHTML = def.html; fit(); gust = 1; shown = w.key;
+}
+async function show(w, how){
+  busy = true;
+  try{
+    if(how === "wipe"){
+      const an = $("wipe").animate([
+        {transform:"translateX(-116%) skewX(-16deg)", easing:"cubic-bezier(.5,0,.6,1)"},
+        {transform:"translateX(-7%) skewX(-16deg)", offset:.44, easing:"linear"},
+        {transform:"translateX(7%) skewX(-16deg)", offset:.56, easing:"cubic-bezier(.4,0,.5,1)"},
+        {transform:"translateX(116%) skewX(-16deg)"}], {duration:1350, fill:"none"});
+      await sleep(675); swap(w); await sleep(690); try{ an.cancel(); }catch(_){}
+    } else if(how === "soft"){
+      stage.classList.add("out"); await sleep(330); swap(w); stage.classList.remove("out"); await sleep(340);
+    } else swap(w);
+  } finally { busy = false; }
+  if(pend){ const p = pend; pend = null; update(p.go); } else update(false);
+}
+function update(isGo){
+  if(last){ $("blk").classList.toggle("on", !!last.black); $("dim").style.opacity = String(1 - Math.max(.3, Math.min(1, last.bright == null ? 1 : last.bright))); }
+  const w = want();
+  if(w.key === shown) return;
+  if(busy){ pend = {go: isGo || (pend && pend.go)}; return; }
+  show(w, shown === null ? "cut" : isGo ? "wipe" : "soft");
+}
+
+/* ---------- one board, and only one, runs this screen ---------- */
+const boss = window.opener || (window.parent !== window ? window.parent : null);
+let B = QS.get("b") || null, boot = null, lastSeq = 0, bc = null;
+function openBC(){ try{ if(bc) bc.close(); }catch(_){} bc = null; if(!B) return; try{ bc = new BroadcastChannel("hx-" + B); bc.onmessage = e => onMsg(e.data, false); }catch(_){ bc = null; } }
+function onMsg(m, viaBoss){
+  if(!m || typeof m !== "object" || m.type !== "state") return;
+  if(viaBoss){ if(m.sid && m.sid !== B){ B = m.sid; openBC(); } } else if(!B || m.sid !== B) return;
+  if(m.boot !== boot){ boot = m.boot; lastSeq = 0; }
+  if(m.seq <= lastSeq) return;
+  lastSeq = m.seq; last = m; update(!!m.go);
+}
+addEventListener("message", e => { if(boss && e.source === boss) onMsg(e.data, true); });
+openBC();
+if(!B && !boss){ try{ const find = new BroadcastChannel("hx-find");
+  find.onmessage = e => { if(!B && e.data && e.data.type === "iam"){ B = e.data.sid; openBC(); hello(); } };
+  const ask = () => { if(!B) find.postMessage({type:"who"}); }; ask(); setInterval(ask, 3000); }catch(_){} }
+function hello(){ const m = {type:"hello", preview:IS_PREVIEW, b:B}; try{ boss && boss.postMessage(m, "*"); }catch(_){} try{ bc && bc.postMessage(m); }catch(_){} }
+
+function start(){
+  const one = QS.get("show");
+  if(one){ const [k, a] = one.split(":"); const sl = k === "perf" ? S.perf(+a) : k === "soon" ? S.soon(a) : k === "act" ? S.act(a) : S[k];
+    last = {view:{mode:"slide", slide:sl}, ctx:{now:QS.get("now"), next:QS.get("next"), done:QS.has("done")}, black:false, bright:1}; update(false); return; }
+  update(false); hello(); setInterval(hello, 3000); setInterval(()=> update(false), 250); }
+const fontsIn = (document.fonts && document.fonts.load)
+  ? Promise.all([document.fonts.load('400 40px "Alfa Slab One"'), document.fonts.load('400 40px "Yellowtail"'), document.fonts.load('600 40px "Barlow Condensed"'), document.fonts.load('700 40px "Barlow Condensed"'), document.fonts.load('500 40px "Barlow Condensed"')]).catch(()=>{})
+  : Promise.resolve();
+Promise.race([fontsIn, sleep(2500)]).then(start);
+window.HXP = {state:()=>({shown, busy, bg:P.dataset.bg, black:$("blk").classList.contains("on"), connected:!!last})};
+
+if(IS_PREVIEW){ $("fsh").remove(); return; }
+document.title = "Holiday Extravaganza · Screen";
+const fs = () => { if(!document.fullscreenElement) document.documentElement.requestFullscreen().catch(()=>{}); else document.exitFullscreen(); };
+document.addEventListener("dblclick", fs);
+document.addEventListener("fullscreenchange", ()=> document.body.classList.toggle("fs", !!document.fullscreenElement));
+let idleT = 0; const wake = () => { document.body.classList.remove("idle"); clearTimeout(idleT); idleT = setTimeout(()=> document.body.classList.add("idle"), 2500); };
+document.addEventListener("mousemove", wake); wake();
+/* keys pressed on the screen window still run the board */
+document.addEventListener("keydown", e => {
+  if(e.metaKey || e.ctrlKey || e.altKey) return;
+  if(e.key === "f" || e.key === "F"){ fs(); return; }
+  if(e.key === "Escape") return;
+  if(e.repeat) return;
+  try{ boss && boss.postMessage({type:"key", key:e.key, shift:e.shiftKey}, "*"); }catch(_){}
+  if(e.key === " " || /^Arrow/.test(e.key)) e.preventDefault();
+});
+})();
+</script>
+</body>
+</html>
