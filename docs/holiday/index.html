@@ -110,6 +110,8 @@ details.plw summary{cursor:pointer;color:#cdd6d0;font:600 13px "IBM Plex Sans",s
 .pstat{font-size:12px;color:#ffb3bd}.pstat.ok{color:#8ff0b6}
 .tog{display:grid;grid-template-columns:1fr 1fr;gap:3px 10px;margin-top:6px;font-size:12.5px;color:#cdd6d0}
 .tog label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.rollsw{display:flex;align-items:flex-start;gap:7px;cursor:pointer;margin-top:12px;font-size:13px;color:#e6ece8;font-weight:600;line-height:1.3}
+.rollsw input{margin-top:2px}
 #arm{position:fixed;inset:0;background:rgba(8,11,9,.93);display:grid;place-items:center;z-index:50;cursor:pointer;text-align:center}
 #arm .box{max-width:620px;padding:30px}
 #arm h3{font:700 44px/1 "Barlow Condensed",sans-serif;letter-spacing:.04em;text-transform:uppercase;margin:0 0 12px}
@@ -198,6 +200,8 @@ body.v-proj.idle{cursor:none}
 .grid4 .g:before{content:"";position:absolute;left:0;top:.1em;width:56px;height:56px;background:var(--gold);clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
 /* santa hat */
 .hat{position:absolute;left:-.34em;top:-.47em;width:.74em;height:.6em;rotate:-17deg;overflow:visible}
+.mug{position:absolute;right:-.82em;top:-.2em;width:.74em;height:.74em;rotate:9deg;overflow:visible}
+.ball{position:absolute;left:-.66em;top:-.1em;width:.56em;height:.69em;rotate:-11deg;overflow:visible}
 /* marquee */
 .marq{position:relative;width:1600px;height:720px;border-radius:46px;background:var(--deep);border:8px solid var(--snow);display:flex;flex-direction:column;align-items:center;justify-content:center;box-shadow:0 0 0 16px var(--bg),0 0 0 23px var(--gold)}
 .bulb{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#FFF3C4;box-shadow:0 0 16px 6px rgba(255,214,102,.8);animation:chase 1.5s steps(1) infinite}
@@ -229,7 +233,7 @@ body.idle #fsh, body.fs #fsh{opacity:0}
     <div class="aud" id="aud"></div>
     <div>
       <div class="clock" id="clock">--:--</div>
-      <div class="build">Build Dec 4 · 3:47 PM</div>
+      <div class="build">Build Dec 4 · 5:03 PM</div>
     </div>
   </header>
   <main class="cols">
@@ -279,7 +283,9 @@ body.idle #fsh, body.fs #fsh{opacity:0}
           <button class="btn" id="lHold">Hold this slide</button>
         </div>
         <div class="fad"><label for="bright">Brightness</label><input type="range" id="bright" min="30" max="100" step="1"><output id="brightV"></output></div>
-        <div class="note">Slides in the rotation between acts:</div>
+        <label class="rollsw"><input type="checkbox" id="rollOn">Roll the announcements while the singers and Big Band are on stage</label>
+        <div class="note">The name slide comes back between every announcement. Hold this slide pins whatever is up.</div>
+        <div class="note" style="margin-top:10px">Announcement slides in the rotation:</div>
         <div class="tog" id="tog"></div>
       </div>
     </aside>
@@ -312,7 +318,7 @@ body.idle #fsh, body.fs #fsh{opacity:0}
 const QS = new URLSearchParams(location.search);
 const IS_PROJ = QS.get("view") === "projection", IS_PREVIEW = QS.has("preview");
 document.body.classList.add(IS_PROJ ? "v-proj" : "v-board");
-const BUILD = "Dec 4 · 3:47 PM";
+const BUILD = "Dec 4 · 5:03 PM";
 const QR = {"give": {"n": 33, "d": "M0 0h7v1h-7zM11 0h1v1h-1zM14 0h5v1h-5zM22 0h2v1h-2zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM10 1h1v1h-1zM13 1h1v1h-1zM15 1h1v1h-1zM17 1h1v1h-1zM19 1h1v1h-1zM21 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM8 2h1v1h-1zM11 2h2v1h-2zM14 2h3v1h-3zM19 2h4v1h-4zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM11 3h3v1h-3zM17 3h4v1h-4zM23 3h2v1h-2zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h2v1h-2zM13 4h3v1h-3zM17 4h4v1h-4zM22 4h2v1h-2zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h1v1h-1zM10 5h1v1h-1zM15 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM10 7h4v1h-4zM15 7h1v1h-1zM17 7h2v1h-2zM21 7h1v1h-1zM24 7h1v1h-1zM1 8h1v1h-1zM4 8h1v1h-1zM6 8h1v1h-1zM8 8h2v1h-2zM13 8h1v1h-1zM16 8h10v1h-10zM27 8h2v1h-2zM30 8h1v1h-1zM0 9h2v1h-2zM3 9h3v1h-3zM8 9h1v1h-1zM13 9h1v1h-1zM16 9h1v1h-1zM18 9h1v1h-1zM22 9h2v1h-2zM25 9h1v1h-1zM29 9h2v1h-2zM1 10h1v1h-1zM5 10h2v1h-2zM8 10h3v1h-3zM13 10h1v1h-1zM15 10h1v1h-1zM17 10h1v1h-1zM20 10h2v1h-2zM23 10h4v1h-4zM29 10h1v1h-1zM31 10h1v1h-1zM3 11h1v1h-1zM7 11h1v1h-1zM11 11h2v1h-2zM15 11h5v1h-5zM21 11h1v1h-1zM23 11h2v1h-2zM31 11h2v1h-2zM0 12h1v1h-1zM2 12h1v1h-1zM4 12h1v1h-1zM6 12h3v1h-3zM10 12h1v1h-1zM13 12h1v1h-1zM16 12h1v1h-1zM18 12h5v1h-5zM24 12h1v1h-1zM26 12h1v1h-1zM28 12h2v1h-2zM1 13h1v1h-1zM7 13h1v1h-1zM15 13h3v1h-3zM19 13h1v1h-1zM22 13h2v1h-2zM25 13h1v1h-1zM27 13h1v1h-1zM29 13h2v1h-2zM0 14h1v1h-1zM2 14h1v1h-1zM5 14h5v1h-5zM11 14h1v1h-1zM16 14h1v1h-1zM19 14h1v1h-1zM21 14h1v1h-1zM23 14h1v1h-1zM25 14h2v1h-2zM28 14h1v1h-1zM31 14h1v1h-1zM3 15h3v1h-3zM11 15h2v1h-2zM14 15h2v1h-2zM19 15h5v1h-5zM25 15h3v1h-3zM2 16h2v1h-2zM5 16h4v1h-4zM11 16h1v1h-1zM13 16h1v1h-1zM15 16h4v1h-4zM20 16h5v1h-5zM26 16h1v1h-1zM28 16h1v1h-1zM31 16h1v1h-1zM0 17h2v1h-2zM4 17h1v1h-1zM7 17h1v1h-1zM9 17h1v1h-1zM13 17h1v1h-1zM15 17h4v1h-4zM22 17h2v1h-2zM25 17h1v1h-1zM29 17h3v1h-3zM2 18h1v1h-1zM4 18h1v1h-1zM6 18h1v1h-1zM10 18h1v1h-1zM12 18h4v1h-4zM18 18h1v1h-1zM22 18h2v1h-2zM25 18h3v1h-3zM29 18h1v1h-1zM31 18h1v1h-1zM2 19h2v1h-2zM5 19h1v1h-1zM7 19h2v1h-2zM14 19h1v1h-1zM16 19h2v1h-2zM19 19h3v1h-3zM24 19h1v1h-1zM27 19h1v1h-1zM0 20h2v1h-2zM4 20h3v1h-3zM8 20h2v1h-2zM12 20h2v1h-2zM15 20h4v1h-4zM24 20h1v1h-1zM26 20h1v1h-1zM28 20h2v1h-2zM0 21h3v1h-3zM8 21h1v1h-1zM13 21h2v1h-2zM18 21h3v1h-3zM23 21h1v1h-1zM25 21h1v1h-1zM27 21h1v1h-1zM31 21h1v1h-1zM2 22h6v1h-6zM10 22h2v1h-2zM14 22h2v1h-2zM17 22h1v1h-1zM20 22h2v1h-2zM23 22h3v1h-3zM27 22h1v1h-1zM31 22h1v1h-1zM2 23h2v1h-2zM5 23h1v1h-1zM11 23h1v1h-1zM14 23h1v1h-1zM16 23h2v1h-2zM21 23h2v1h-2zM25 23h2v1h-2zM28 23h1v1h-1zM31 23h2v1h-2zM0 24h3v1h-3zM4 24h4v1h-4zM9 24h1v1h-1zM13 24h1v1h-1zM15 24h2v1h-2zM19 24h4v1h-4zM24 24h6v1h-6zM32 24h1v1h-1zM8 25h1v1h-1zM12 25h1v1h-1zM15 25h4v1h-4zM20 25h1v1h-1zM23 25h2v1h-2zM28 25h1v1h-1zM30 25h2v1h-2zM0 26h7v1h-7zM9 26h2v1h-2zM12 26h4v1h-4zM17 26h2v1h-2zM21 26h2v1h-2zM24 26h1v1h-1zM26 26h1v1h-1zM28 26h2v1h-2zM31 26h1v1h-1zM0 27h1v1h-1zM6 27h1v1h-1zM10 27h3v1h-3zM15 27h1v1h-1zM17 27h1v1h-1zM19 27h1v1h-1zM21 27h2v1h-2zM24 27h1v1h-1zM28 27h1v1h-1zM31 27h2v1h-2zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM11 28h1v1h-1zM13 28h1v1h-1zM16 28h5v1h-5zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM9 29h2v1h-2zM13 29h1v1h-1zM15 29h1v1h-1zM19 29h1v1h-1zM23 29h2v1h-2zM26 29h3v1h-3zM30 29h2v1h-2zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM10 30h1v1h-1zM12 30h1v1h-1zM15 30h1v1h-1zM18 30h2v1h-2zM21 30h1v1h-1zM23 30h2v1h-2zM26 30h3v1h-3zM30 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h6v1h-6zM16 31h6v1h-6zM23 31h3v1h-3zM0 32h7v1h-7zM10 32h2v1h-2zM14 32h4v1h-4zM21 32h4v1h-4zM26 32h1v1h-1zM29 32h1v1h-1zM32 32h1v1h-1z"}, "tix": {"n": 33, "d": "M0 0h7v1h-7zM8 0h3v1h-3zM12 0h3v1h-3zM18 0h3v1h-3zM23 0h1v1h-1zM26 0h7v1h-7zM0 1h1v1h-1zM6 1h1v1h-1zM11 1h3v1h-3zM16 1h1v1h-1zM18 1h1v1h-1zM21 1h1v1h-1zM24 1h1v1h-1zM26 1h1v1h-1zM32 1h1v1h-1zM0 2h1v1h-1zM2 2h3v1h-3zM6 2h1v1h-1zM9 2h1v1h-1zM20 2h3v1h-3zM26 2h1v1h-1zM28 2h3v1h-3zM32 2h1v1h-1zM0 3h1v1h-1zM2 3h3v1h-3zM6 3h1v1h-1zM11 3h2v1h-2zM14 3h3v1h-3zM18 3h2v1h-2zM22 3h3v1h-3zM26 3h1v1h-1zM28 3h3v1h-3zM32 3h1v1h-1zM0 4h1v1h-1zM2 4h3v1h-3zM6 4h1v1h-1zM8 4h5v1h-5zM14 4h2v1h-2zM20 4h1v1h-1zM22 4h2v1h-2zM26 4h1v1h-1zM28 4h3v1h-3zM32 4h1v1h-1zM0 5h1v1h-1zM6 5h1v1h-1zM8 5h4v1h-4zM14 5h1v1h-1zM16 5h1v1h-1zM19 5h1v1h-1zM22 5h1v1h-1zM24 5h1v1h-1zM26 5h1v1h-1zM32 5h1v1h-1zM0 6h7v1h-7zM8 6h1v1h-1zM10 6h1v1h-1zM12 6h1v1h-1zM14 6h1v1h-1zM16 6h1v1h-1zM18 6h1v1h-1zM20 6h1v1h-1zM22 6h1v1h-1zM24 6h1v1h-1zM26 6h7v1h-7zM9 7h1v1h-1zM12 7h1v1h-1zM15 7h1v1h-1zM19 7h6v1h-6zM1 8h7v1h-7zM10 8h2v1h-2zM13 8h1v1h-1zM16 8h2v1h-2zM19 8h1v1h-1zM22 8h1v1h-1zM24 8h1v1h-1zM27 8h2v1h-2zM32 8h1v1h-1zM2 9h1v1h-1zM5 9h1v1h-1zM7 9h2v1h-2zM12 9h1v1h-1zM14 9h10v1h-10zM26 9h2v1h-2zM29 9h4v1h-4zM0 10h3v1h-3zM5 10h2v1h-2zM8 10h1v1h-1zM10 10h1v1h-1zM12 10h3v1h-3zM17 10h1v1h-1zM24 10h1v1h-1zM28 10h1v1h-1zM30 10h2v1h-2zM1 11h4v1h-4zM9 11h1v1h-1zM13 11h1v1h-1zM16 11h3v1h-3zM20 11h4v1h-4zM26 11h1v1h-1zM28 11h5v1h-5zM0 12h1v1h-1zM5 12h2v1h-2zM8 12h1v1h-1zM13 12h3v1h-3zM19 12h1v1h-1zM22 12h2v1h-2zM25 12h1v1h-1zM28 12h2v1h-2zM31 12h2v1h-2zM0 13h1v1h-1zM2 13h3v1h-3zM8 13h2v1h-2zM11 13h3v1h-3zM17 13h2v1h-2zM21 13h3v1h-3zM26 13h1v1h-1zM30 13h3v1h-3zM0 14h1v1h-1zM3 14h4v1h-4zM9 14h1v1h-1zM12 14h3v1h-3zM16 14h3v1h-3zM21 14h2v1h-2zM24 14h3v1h-3zM28 14h1v1h-1zM31 14h1v1h-1zM0 15h3v1h-3zM8 15h1v1h-1zM10 15h1v1h-1zM12 15h2v1h-2zM15 15h2v1h-2zM21 15h2v1h-2zM24 15h3v1h-3zM28 15h3v1h-3zM0 16h3v1h-3zM4 16h5v1h-5zM11 16h1v1h-1zM14 16h3v1h-3zM18 16h1v1h-1zM22 16h4v1h-4zM27 16h3v1h-3zM32 16h1v1h-1zM0 17h1v1h-1zM3 17h2v1h-2zM7 17h2v1h-2zM11 17h1v1h-1zM13 17h3v1h-3zM18 17h4v1h-4zM23 17h5v1h-5zM29 17h2v1h-2zM32 17h1v1h-1zM0 18h2v1h-2zM3 18h2v1h-2zM6 18h1v1h-1zM8 18h1v1h-1zM10 18h1v1h-1zM15 18h1v1h-1zM17 18h2v1h-2zM20 18h3v1h-3zM25 18h1v1h-1zM27 18h2v1h-2zM30 18h2v1h-2zM0 19h1v1h-1zM4 19h2v1h-2zM9 19h2v1h-2zM12 19h5v1h-5zM21 19h1v1h-1zM23 19h1v1h-1zM25 19h6v1h-6zM3 20h1v1h-1zM6 20h9v1h-9zM16 20h1v1h-1zM18 20h2v1h-2zM22 20h1v1h-1zM24 20h1v1h-1zM27 20h3v1h-3zM32 20h1v1h-1zM0 21h2v1h-2zM8 21h2v1h-2zM14 21h1v1h-1zM17 21h2v1h-2zM23 21h1v1h-1zM26 21h1v1h-1zM29 21h2v1h-2zM32 21h1v1h-1zM0 22h1v1h-1zM3 22h5v1h-5zM9 22h1v1h-1zM11 22h1v1h-1zM13 22h2v1h-2zM16 22h2v1h-2zM20 22h2v1h-2zM25 22h1v1h-1zM27 22h5v1h-5zM0 23h1v1h-1zM3 23h3v1h-3zM8 23h1v1h-1zM11 23h3v1h-3zM18 23h2v1h-2zM21 23h6v1h-6zM28 23h3v1h-3zM32 23h1v1h-1zM0 24h1v1h-1zM2 24h1v1h-1zM5 24h3v1h-3zM12 24h3v1h-3zM17 24h1v1h-1zM22 24h1v1h-1zM24 24h6v1h-6zM32 24h1v1h-1zM8 25h2v1h-2zM11 25h4v1h-4zM16 25h1v1h-1zM18 25h3v1h-3zM22 25h3v1h-3zM28 25h1v1h-1zM30 25h1v1h-1zM32 25h1v1h-1zM0 26h7v1h-7zM8 26h1v1h-1zM11 26h1v1h-1zM13 26h2v1h-2zM17 26h2v1h-2zM21 26h4v1h-4zM26 26h1v1h-1zM28 26h1v1h-1zM30 26h2v1h-2zM0 27h1v1h-1zM6 27h1v1h-1zM8 27h2v1h-2zM11 27h2v1h-2zM14 27h1v1h-1zM16 27h2v1h-2zM19 27h6v1h-6zM28 27h5v1h-5zM0 28h1v1h-1zM2 28h3v1h-3zM6 28h1v1h-1zM8 28h1v1h-1zM12 28h2v1h-2zM15 28h1v1h-1zM17 28h2v1h-2zM20 28h1v1h-1zM22 28h1v1h-1zM24 28h6v1h-6zM0 29h1v1h-1zM2 29h3v1h-3zM6 29h1v1h-1zM8 29h3v1h-3zM12 29h1v1h-1zM15 29h1v1h-1zM18 29h4v1h-4zM23 29h1v1h-1zM25 29h1v1h-1zM28 29h1v1h-1zM30 29h1v1h-1zM32 29h1v1h-1zM0 30h1v1h-1zM2 30h3v1h-3zM6 30h1v1h-1zM8 30h1v1h-1zM11 30h1v1h-1zM14 30h1v1h-1zM16 30h1v1h-1zM18 30h1v1h-1zM20 30h1v1h-1zM23 30h5v1h-5zM29 30h1v1h-1zM0 31h1v1h-1zM6 31h1v1h-1zM8 31h3v1h-3zM12 31h1v1h-1zM15 31h3v1h-3zM21 31h2v1h-2zM25 31h2v1h-2zM28 31h1v1h-1zM30 31h1v1h-1zM0 32h7v1h-7zM9 32h1v1h-1zM11 32h1v1h-1zM14 32h3v1h-3zM20 32h1v1h-1zM22 32h6v1h-6zM31 32h1v1h-1z"}};
 
 const ACTS = {
@@ -339,12 +345,23 @@ const PERF = [
 const S = {
   welcome:{k:"welcome"}, sched:{k:"sched"}, give:{k:"give"}, fun:{k:"fun"}, santa:{k:"santa"},
   dogfight:{k:"dogfight"}, canticles:{k:"canticles"}, lcgive:{k:"lcgive"}, thanks:{k:"thanks"}, raffle:{k:"raffle"}, whiskey:{k:"whiskey"},
+  bar:{k:"bar"}, orn:{k:"orn"},
   soon: act => ({k:"soon", act}), act: act => ({k:"act", act}), perf: i => ({k:"perf", i}),
 };
-const SLIDE_NAMES = {raffle:"Dining raffle", whiskey:"Derby City Jazz Orchestra at Whiskey Thief", welcome:"Welcome", sched:"Today's schedule", give:"Help keep our neighbors warm", fun:"All afternoon",
+const SLIDE_NAMES = {bar:"Drinks at the bar", orn:"Ornament decorating", raffle:"Dining raffle", whiskey:"Derby City Jazz Orchestra at Whiskey Thief", welcome:"Welcome", sched:"Today's schedule", give:"Help keep our neighbors warm", fun:"All afternoon",
   santa:"Photos with SantApplause", dogfight:"Dogfight ad", canticles:"Canticles of Christmas ad", lcgive:"Give to the Louisville Chorus",
   thanks:"Thank you", soon:"Starting soon", act:"Title", perf:"Performer"};
-const TOGGLABLE = ["sched","give","fun","santa","dogfight","canticles","lcgive"];
+const TOGGLABLE = ["sched","give","santa","bar","orn","fun","dogfight","canticles","lcgive"];
+/* the announcements that take turns with the title slide while an act is on stage */
+const ROLL = {
+  rpa:   [S.give, S.santa, S.dogfight, S.bar, S.canticles, S.orn],
+  bb1:   [S.canticles, S.santa, S.dogfight, S.bar, S.give, S.orn],
+  gayle: [S.canticles, S.santa, S.dogfight, S.bar, S.give, S.orn],
+  bb2:   [S.canticles, S.dogfight, S.bar, S.give, S.orn],          /* Santa has gone home by 4:00 */
+};
+const TITLE_DWELL = 18000;
+/* each cue starts the roll at a different announcement, so the same one never leads every song */
+const rot = (a, n) => a.slice(n % a.length).concat(a.slice(0, n % a.length));
 const DWELL = {give:16, canticles:16, lcgive:14, sched:14};
 const dwellOf = s => (DWELL[s.k] || 12) * 1000;
 const K = s => s.k + (s.act ? ":" + s.act : "") + (s.i != null ? ":" + s.i : "");
@@ -352,33 +369,33 @@ const K = s => s.k + (s.act ? ":" + s.act : "") + (s.i != null ? ":" + s.i : "")
 /* slide-only cues that follow the emcee: they never touch the house music */
 const MM = {id:"mm", t:"", kind:"emc", label:"Emcee: money minute", sub:"After Santa Baby. The giving slide for our houseless neighbors.", now:"rpa", slide:S.give};
 const bbShow = (id, t, which) => [
-  {id, t, kind:"act", label:"Big Band Christmas", sub:which + " show. Louisville Chorus and Derby City Jazz Orchestra. House music fades out.", house:"down", now:id, slide:S.act(id)},
+  {id, t, kind:"act", label:"Big Band Christmas", sub:which + " show. Louisville Chorus and Derby City Jazz Orchestra. House music fades out.", house:"down", now:id, slide:S.act(id), roll:ROLL[id]},
   {id:id+"c",  t:"", kind:"emc",  label:"Emcee: Canticles of Christmas", sub:"After Go Tell A Wonderful Child and the seat giveaway. Canticles slide with the ticket QR.", now:id, slide:S.canticles},
-  {id:id+"x1", t:"", kind:"back", label:"Back to Big Band Christmas", sub:"As the emcee introduces Stille Nacht.", now:id, slide:S.act(id)},
+  {id:id+"x1", t:"", kind:"back", label:"Back to Big Band Christmas", sub:"As the emcee introduces Stille Nacht.", now:id, slide:S.act(id), roll:rot(ROLL[id], 1)},
   {id:id+"w",  t:"", kind:"emc",  label:"Emcee: Whiskey Thief", sub:"After Hava Nagila. The Derby City Jazz Orchestra's December 13 concert.", now:id, slide:S.whiskey},
   {id:id+"r",  t:"", kind:"emc",  label:"Emcee: dining raffle", sub:"Same break, second slide.", now:id, slide:S.raffle},
-  {id:id+"x2", t:"", kind:"back", label:"Back to Big Band Christmas", sub:"As the emcee introduces We 3 Merry Gentlemen.", now:id, slide:S.act(id)},
+  {id:id+"x2", t:"", kind:"back", label:"Back to Big Band Christmas", sub:"As the emcee introduces We 3 Merry Gentlemen.", now:id, slide:S.act(id), roll:rot(ROLL[id], 3)},
   {id:id+"h",  t:"", kind:"emc",  label:"Emcee: pass the hat", sub:"After Children, Go Where I Send Thee. Louisville Chorus giving QR.", now:id, slide:S.lcgive},
-  {id:id+"x3", t:"", kind:"back", label:"Back to Big Band Christmas", sub:"As Hallelujah starts. Hold the QR longer if the baskets are still moving.", now:id, slide:S.act(id)},
+  {id:id+"x3", t:"", kind:"back", label:"Back to Big Band Christmas", sub:"As Hallelujah starts. Hold the QR longer if the baskets are still moving.", now:id, slide:S.act(id), roll:rot(ROLL[id].filter(x => x !== S.give), 3)},
 ];
 
 /* the running order: one entry per GO */
 const CUES = [
   {id:"pre",   t:"12:00", kind:"brk", label:"Pre-show", sub:"House music up. Welcome, schedule and the rotating slides.", house:"up", next:"moses",
-     loop:[S.welcome, S.sched, S.give, S.soon("moses"), S.fun, S.santa, S.dogfight, S.canticles]},
+     loop:[S.welcome, S.sched, S.give, S.soon("moses"), S.fun, S.santa, S.bar, S.dogfight, S.orn, S.canticles]},
   {id:"moses", t:"12:30", kind:"act", label:"Moses on a Motorbike", sub:"Live band. Title slide. House music fades out.", house:"down", now:"moses", slide:S.act("moses")},
   {id:"b1",    t:"",      kind:"brk", label:"Break: Redline starting soon", sub:"House music up. Rotating slides.", house:"up", next:"rpa",
-     loop:[S.soon("rpa"), S.give, S.sched, S.fun, S.santa, S.dogfight, S.canticles]},
+     loop:[S.soon("rpa"), S.give, S.sched, S.fun, S.santa, S.bar, S.dogfight, S.orn, S.canticles]},
   {id:"rpa",   t:"1:00",  kind:"act", label:"Redline Performing Arts", sub:"Title slide for the welcome. House music fades out.", house:"down", now:"rpa", slide:S.act("rpa")},
-  ...PERF.map((p,i)=>({id:"p"+i, t:"", kind:"perf", label:p.who.join(" "), sub:p.song + (i===7 ? ". Slide only. The track is the next GO." : ". Live music."), house:"down", now:"rpa", slide:S.perf(i)})).flatMap((c,i)=> i === 2 ? [c, MM] : [c]),
+  ...PERF.map((p,i)=>({id:"p"+i, t:"", kind:"perf", label:p.who.join(" "), sub:p.song + (i===7 ? ". Slide only. The track is the next GO." : ". Live music."), house:"down", now:"rpa", slide:S.perf(i), roll:rot(ROLL.rpa, i)})).flatMap((c,i)=> i === 2 ? [c, MM] : [c]),
   {id:"ave",   t:"",      kind:"trk", label:"Play the Ave Maria track", sub:"Starts the piano track for Tasha. The slide stays up.", now:"rpa",
      track:{file:"tracks/ave-maria.mp3", start:6.6, end:294.5}},
   {id:"b2",    t:"",      kind:"brk", label:"Break: Big Band Christmas starting soon", sub:"House music up. Rotating slides. Santa is in the building 2 to 4.", house:"up", next:"bb1",
-     loop:[S.soon("bb1"), S.give, S.santa, S.sched, S.lcgive, S.canticles, S.fun, S.dogfight]},
+     loop:[S.soon("bb1"), S.give, S.santa, S.sched, S.lcgive, S.bar, S.canticles, S.orn, S.fun, S.dogfight]},
   ...bbShow("bb1", "2:30", "First"),
-  {id:"gayle", t:"",      kind:"perf", label:"Gayle King", sub:"Her own set between the two shows. Name slide. House music stays down.", house:"down", next:"bb2", slide:S.act("gayle")},
+  {id:"gayle", t:"",      kind:"perf", label:"Gayle King", sub:"Her own set between the two shows. Name slide. House music stays down.", house:"down", next:"bb2", slide:S.act("gayle"), roll:ROLL.gayle},
   {id:"b3",    t:"",      kind:"brk", label:"Break: Big Band Christmas starting soon", sub:"House music up (H takes it down). Chorus giving, Canticles and the rotation.", house:"up", next:"bb2",
-     loop:[S.soon("bb2"), S.lcgive, S.canticles, S.give, S.santa, S.dogfight, S.sched]},
+     loop:[S.soon("bb2"), S.lcgive, S.canticles, S.give, S.santa, S.bar, S.dogfight, S.orn, S.sched]},
   ...bbShow("bb2", "4:00", "Second"),
   {id:"b4",    t:"",      kind:"brk", label:"Break: Dancensation up next", sub:"House music up. Rotating slides.", house:"up", next:"dance",
      loop:[S.soon("dance"), S.give, S.canticles, S.dogfight, S.lcgive, S.sched]},
@@ -414,7 +431,7 @@ const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
 const fmt = s => { if(!isFinite(s) || s < 0) s = 0; s = Math.round(s); return Math.floor(s/60) + ":" + String(s%60).padStart(2,"0"); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function loadJ(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return Object.assign({}, d, v||{}); }catch(_){ return d; } }
-const SET = loadJ("hx-set", {level:.8, trackVol:1, shuffle:true, bright:1, off:{}, hoff:{}});
+const SET = loadJ("hx-set", {level:.8, trackVol:1, shuffle:true, bright:1, off:{}, hoff:{}, roll:true});
 const saveSet = () => { try{ localStorage.setItem("hx-set", JSON.stringify(SET)); }catch(_){} };
 let toastT = 0;
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(()=> el.classList.remove("on"), 2600); }
@@ -588,7 +605,7 @@ function go(){
   standby = cur + 1 < CUES.length ? cur + 1 : -1;
   if(c.track){ startTrack(); }
   else{
-    if(c.loop){ loopT0 = Date.now(); loopHold = null; }
+    if(c.loop || c.roll){ loopT0 = Date.now(); loopHold = null; }
     if(c.house === "up") houseUp(); else if(c.house === "down" && (house.on || house.g > 0)) houseDown();
   }
   savePos(); sendState(true); render(); scrollCue(cur);
@@ -607,6 +624,12 @@ function viewNow(){
   if(c.loop){
     let slides = c.loop.filter(s => !SET.off[s.k]); if(!slides.length) slides = [c.loop[0]];
     return {mode:"loop", slides, dwell:slides.map(dwellOf), t0:loopT0, hold:loopHold != null ? clamp(loopHold, 0, slides.length-1) : null};
+  }
+  if(c.roll && SET.roll !== false){
+    const ann = c.roll.filter(s => !SET.off[s.k]);
+    if(ann.length){ const slides = [], dwell = [];
+      ann.forEach(a => { slides.push(c.slide, a); dwell.push(TITLE_DWELL, dwellOf(a)); });
+      return {mode:"loop", slides, dwell, t0:loopT0, hold:loopHold != null ? clamp(loopHold, 0, slides.length-1) : null}; }
   }
   return {mode:"slide", slide:c.slide};
 }
@@ -780,6 +803,8 @@ range("hLevel", "hLevelV", ()=> Math.round(SET.level*100), v => { SET.level = v/
 range("tLevel", "tLevelV", ()=> Math.round(SET.trackVol*100), v => { SET.trackVol = v/100; if(!trk.rampT) trk.el.volume = SET.trackVol; }, pctv);
 range("bright", "brightV", ()=> Math.round(SET.bright*100), v => { SET.bright = v/100; sendState(false); }, pctv);
 $("tog").innerHTML = TOGGLABLE.map(k => `<label><input type="checkbox" data-k="${k}" ${SET.off[k] ? "" : "checked"}>${SLIDE_NAMES[k]}</label>`).join("");
+$("rollOn").checked = SET.roll !== false;
+$("rollOn").addEventListener("change", e => { SET.roll = e.target.checked; if(SET.roll){ loopT0 = Date.now(); } loopHold = null; saveSet(); savePos(); sendState(false); renderScreen(); e.target.blur(); });
 $("tog").addEventListener("change", e => { const k = e.target.dataset.k; if(!k) return; if(e.target.checked) delete SET.off[k]; else SET.off[k] = 1; saveSet(); sendState(false); e.target.blur(); });
 
 /* =====================  start  ===================== */
@@ -797,7 +822,7 @@ buildCues();
 })();
 setInterval(tick, 250); setInterval(renderScreen, 2000); tick();
 window.addEventListener("beforeunload", e => { if(house.on || trk.state === "playing"){ e.preventDefault(); e.returnValue = ""; } });
-window.HX = {CUES, house, trk, go, state:()=>({cur, standby, houseOn:house.on, g:house.g, vol:house.el.volume, paused:house.el.paused, track:trk.state, song:house.cur && house.cur.title, view:viewNow()})};
+window.HX = {CUES, house, trk, go, setStandby, state:()=>({cur, standby, houseOn:house.on, g:house.g, vol:house.el.volume, paused:house.el.paused, track:trk.state, song:house.cur && house.cur.title, view:viewNow()})};
 })();
 </script>
 
@@ -821,6 +846,8 @@ const SPONS = (i, extra) => `<div class="spons a-rise" style="--i:${i};${extra||
 const qrSVG = q => `<svg class="qr" viewBox="-3 -3 ${q.n+6} ${q.n+6}" shape-rendering="crispEdges"><rect x="-3" y="-3" width="${q.n+6}" height="${q.n+6}" fill="#fff"/><path d="${q.d}" fill="#111"/></svg>`;
 const HAT = `<svg class="hat" viewBox="0 0 150 120"><path d="M22 86 C30 34 74 8 112 22 C136 31 142 58 139 82 L118 76 C116 58 106 48 92 50 C104 62 110 76 112 92 Z" fill="#C8102E" stroke="#8C0A1E" stroke-width="5" stroke-linejoin="round"/><rect x="8" y="80" width="112" height="28" rx="14" fill="#FFF8EA" stroke="#8C0A1E" stroke-width="5"/><circle cx="134" cy="86" r="15" fill="#FFF8EA" stroke="#8C0A1E" stroke-width="5"/></svg>`;
 
+const MUG = `<svg class="mug" viewBox="0 0 150 150"><path d="M52 34 C44 24 60 18 52 6 M78 34 C70 24 86 18 78 6" fill="none" stroke="#FFF8EA" stroke-width="7" stroke-linecap="round"/><path d="M104 66 H120 C140 66 140 104 120 104 H104" fill="none" stroke="#8C0A1E" stroke-width="20" stroke-linejoin="round"/><path d="M104 66 H120 C140 66 140 104 120 104 H104" fill="none" stroke="#FFF8EA" stroke-width="9" stroke-linejoin="round"/><path d="M22 48 H108 V112 C108 130 96 140 80 140 H50 C34 140 22 130 22 112 Z" fill="#FFF8EA" stroke="#8C0A1E" stroke-width="6" stroke-linejoin="round"/><rect x="22" y="66" width="86" height="20" fill="#0B6B3A"/><path d="M22 48 H108 V58 H22 Z" fill="#6B3A1E" stroke="#8C0A1E" stroke-width="6" stroke-linejoin="round"/></svg>`;
+const BALL = `<svg class="ball" viewBox="0 0 130 160"><path d="M65 4 C52 4 52 22 65 22 C78 22 78 4 65 4" fill="none" stroke="#F6C453" stroke-width="6"/><rect x="50" y="22" width="30" height="20" rx="5" fill="#F6C453" stroke="#0A3F24" stroke-width="5"/><circle cx="65" cy="98" r="56" fill="#C8102E" stroke="#0A3F24" stroke-width="6"/><path d="M12 84 Q38 66 65 84 T118 84 M11 108 Q38 90 65 108 T119 108" fill="none" stroke="#FFF8EA" stroke-width="8" stroke-linecap="round"/><circle cx="44" cy="70" r="9" fill="#FFF8EA" opacity=".5"/></svg>`;
 function marquee(inner){
   const W = 1600, H = 720, m = 34, step = 58, pts = [];
   const nx = Math.round((W - 2*m - 60) / step), ny = Math.round((H - 2*m - 60) / step);
@@ -859,13 +886,24 @@ const SL = {
     `</div><div class="r"><div class="card a-pop give3" style="--i:4;width:640px"><div class="ch">Can't bring an item? Give today.</div><div class="cl">Cash App or Venmo</div><div class="cv">RPA502</div><div class="rule"></div><div class="cl">Text REDLINE to</div><div class="cv">53555</div><div class="rule"></div><div class="cl">Or give online</div><div class="cw">redlineperformingarts.com</div></div></div></div>` }),
 
   fun: () => ({bg:"green", html: scrp("All afternoon", 128, 0) +
-    `<div class="grid4">` + ["Tons of vendors","Ornament making","Hot chocolate bar","Visit with Santa"].map((t,i)=> `<div class="g a-pop" style="--i:${i+1}">${t}</div>`).join("") + `</div>` +
+    `<div class="grid4" style="gap:34px 64px">` + ["Tons of vendors","Ornament decorating","Hot chocolate bar","Visit with Santa"].map((t,i)=> `<div class="g a-pop" style="--i:${i+1};font-size:68px">${t}</div>`).join("") + `</div>` +
     info("and so much more", 50, 6, "margin-top:44px") }),
 
   santa: () => ({bg:"green", html: scrp("Photos with", 124, 0, "margin-bottom:26px") +
     `<div class="big a-pop" data-fit="1480" data-max="216" style="--i:1;font-size:216px">${HAT}SantApplause</div>` +
-    `<div class="pillbig a-pop" style="--i:3;margin-top:44px">2 PM to 4 PM</div>` +
+    `<div class="pillbig a-pop" style="--i:3;margin-top:40px">2 PM to 4 PM</div>` +
+    info("At the back of the building", 52, 5, "margin-top:30px") +
     (santaNow() ? burst("Here<br>now!", "right:110px;top:118px", 250) : "") }),
+
+  bar: () => ({bg:"red", html: scrp("Warm up", 136, 0, "margin-bottom:6px") +
+    `<div class="big a-pop" data-fit="1500" data-max="250" style="--i:1;font-size:250px;letter-spacing:.03em">${MUG}DRINKS</div>` +
+    big("AT THE BAR", 1500, 178, 2, "margin-top:8px") +
+    info("Hot chocolate and more, all afternoon.", 54, 4, "margin-top:42px") }),
+
+  orn: () => ({bg:"green", html: scrp("Deck the halls", 132, 0, "margin-bottom:8px") +
+    `<div class="big a-pop" data-fit="1500" data-max="214" style="--i:1;font-size:214px;letter-spacing:.02em">${BALL}ORNAMENT</div>` +
+    big("DECORATING", 1500, 188, 2, "margin-top:6px") +
+    `<div class="pillbig a-pop" style="--i:3;margin-top:44px">In the back</div>` }),
 
   dogfight: () => ({bg:"pine", html: info("Redline Performing Arts presents", 50, 0) +
     big("DOGFIGHT", 1440, 276, 1, "letter-spacing:.03em;margin-top:6px") +
