@@ -1,5 +1,5 @@
 /* The house music playlist. start/end trim dead air; gain evens out the loudness. */
-window.HOUSE_BUILD = "Dec 4 \u00b7 7:34 PM";
+window.HOUSE_BUILD = "Dec 4 \u00b7 7:52 PM";
 window.HOUSE = [
  {
   "file": "house/01-holly-jolly-christmas-buble.mp3",
@@ -152,5 +152,45 @@ window.HOUSE = [
   "start": 0,
   "end": 361.93,
   "gain": 0.582
+ },
+ {
+  "file": "house/20-all-i-want-for-christmas-is-you-carey.mp3",
+  "title": "All I Want for Christmas Is You",
+  "artist": "Mariah Carey",
+  "start": 3.51,
+  "end": 241.56,
+  "gain": 0.407
+ },
+ {
+  "file": "house/21-o-holy-night-carey.mp3",
+  "title": "O Holy Night",
+  "artist": "Mariah Carey",
+  "start": 0.49,
+  "end": 287.46,
+  "gain": 0.638
+ },
+ {
+  "file": "house/22-santa-claus-is-coming-to-town-buble.mp3",
+  "title": "Santa Claus Is Coming to Town",
+  "artist": "Michael Bublé",
+  "start": 2.79,
+  "end": 104.84,
+  "gain": 0.832
+ },
+ {
+  "file": "house/23-12-days-of-christmas-pentatonix.mp3",
+  "title": "12 Days of Christmas",
+  "artist": "Pentatonix",
+  "start": 5.14,
+  "end": 199.6,
+  "gain": 0.398
+ },
+ {
+  "file": "house/24-god-rest-ye-merry-gentlemen-pentatonix.mp3",
+  "title": "God Rest Ye Merry Gentlemen",
+  "artist": "Pentatonix",
+  "start": 4.88,
+  "end": 172.72,
+  "gain": 0.603
  }
 ];
