@@ -1,5 +1,5 @@
 /* The house music playlist. start/end trim dead air; gain evens out the loudness. */
-window.HOUSE_BUILD = "Dec 4 \u00b7 7:52 PM";
+window.HOUSE_BUILD = "Dec 4 \u00b7 8:04 PM";
 window.HOUSE = [
  {
   "file": "house/01-holly-jolly-christmas-buble.mp3",
@@ -192,5 +192,13 @@ window.HOUSE = [
   "start": 4.88,
   "end": 172.72,
   "gain": 0.603
+ },
+ {
+  "file": "house/25-silent-night-crosby.mp3",
+  "title": "Silent Night",
+  "artist": "Bing Crosby",
+  "start": 0.38,
+  "end": 155.95,
+  "gain": 1.0
  }
 ];
